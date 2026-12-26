@@ -1,20 +1,23 @@
 {
   "name": "deen-prayer",
   "version": "1.0.0",
-  "description": "The most accurate open-source Islamic prayer time calculation library. 22+ methods, elevation correction, Hijri calendar, Qibla, makruh times, and more.",
+  "description": "Islamic prayer times, Qibla direction and Hijri date helpers in TypeScript, with no runtime dependencies.",
   "main": "dist/index.js",
-  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
-  "files": ["dist"],
+  "files": ["dist", "CHANGELOG.md"],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc",
+    "prepare": "npm run build",
     "test": "node --experimental-vm-modules node_modules/.bin/jest",
     "lint": "tsc --noEmit"
   },
@@ -28,8 +31,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/deenin/deen-prayer"
+    "url": "git+https://github.com/nxbeeeel/deen-prayer.git"
   },
+  "bugs": {
+    "url": "https://github.com/nxbeeeel/deen-prayer/issues"
+  },
+  "homepage": "https://github.com/nxbeeeel/deen-prayer#readme",
   "devDependencies": {
     "typescript": "^5.9.0",
     "@types/jest": "^30.0.0",
