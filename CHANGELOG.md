@@ -42,6 +42,7 @@
   install steps from source. Unproven comparisons and accuracy figures removed.
 
 ### Added
+- Credit and licence notice for adhan-js, on which the sun calculations are based.
 - Installing from the source now builds the package (`prepare` script).
 - CI workflow, contributing guide, issue templates and a security policy.
 - `scripts/check-pack.mjs` installs the packed tarball and uses it from ESM, CommonJS and TypeScript.

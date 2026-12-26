@@ -11,7 +11,7 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "CHANGELOG.md"],
+  "files": ["dist", "CHANGELOG.md", "THIRD-PARTY-NOTICES.md"],
   "engines": {
     "node": ">=20"
   },

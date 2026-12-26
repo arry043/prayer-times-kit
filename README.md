@@ -214,3 +214,6 @@ Report security problems privately: [SECURITY.md](SECURITY.md).
 ## Licence
 
 MIT. Made for [deen.in](https://deenin.app).
+
+The sun calculations are based on [adhan-js](https://github.com/batoulapps/adhan-js) by Batoul Apps
+(MIT). Its notice is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
