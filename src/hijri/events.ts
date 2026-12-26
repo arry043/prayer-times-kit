@@ -11,27 +11,27 @@ import { toHijri } from './converter';
 const ISLAMIC_EVENTS: IslamicEvent[] = [
   // Muharram (Month 1)
   { name: 'Islamic New Year', nameArabic: 'رأس السنة الهجرية', hijriMonth: 1, hijriDay: 1, description: 'First day of the Islamic calendar year' },
-  { name: 'Ashura', nameArabic: 'عاشوراء', hijriMonth: 1, hijriDay: 10, description: 'Day of fasting commemorating Moses and the Exodus' },
-  { name: 'Ashura Eve', nameArabic: 'تاسوعاء', hijriMonth: 1, hijriDay: 9, description: 'Recommended to fast the day before Ashura' },
+  { name: 'Ashura', nameArabic: 'عاشوراء', hijriMonth: 1, hijriDay: 10, description: '10 Muharram' },
+  { name: "Tasu'a", nameArabic: 'تاسوعاء', hijriMonth: 1, hijriDay: 9, description: '9 Muharram' },
 
   // Safar (Month 2)
 
   // Rabi al-Awwal (Month 3)
-  { name: 'Mawlid al-Nabi', nameArabic: 'المولد النبوي', hijriMonth: 3, hijriDay: 12, description: 'Birth of Prophet Muhammad ﷺ (Sunni date)' },
-  { name: 'Mawlid al-Nabi (Shia)', nameArabic: 'المولد النبوي', hijriMonth: 3, hijriDay: 17, description: 'Birth of Prophet Muhammad ﷺ (Shia date)' },
+  { name: 'Mawlid al-Nabi', nameArabic: 'المولد النبوي', hijriMonth: 3, hijriDay: 12, description: "12 Rabi' al-Awwal" },
+  { name: 'Mawlid al-Nabi (Shia)', nameArabic: 'المولد النبوي', hijriMonth: 3, hijriDay: 17, description: "17 Rabi' al-Awwal" },
 
   // Rajab (Month 7)
-  { name: "Isra' wal Mi'raj", nameArabic: 'الإسراء والمعراج', hijriMonth: 7, hijriDay: 27, description: "The Night Journey and Ascension of Prophet Muhammad ﷺ" },
-  { name: "First night of Rajab", nameArabic: 'ليلة أول رجب', hijriMonth: 7, hijriDay: 1, description: 'Beginning of the sacred month of Rajab' },
+  { name: "Isra' wal Mi'raj", nameArabic: 'الإسراء والمعراج', hijriMonth: 7, hijriDay: 27, description: '27 Rajab' },
+  { name: 'First of Rajab', nameArabic: 'أول رجب', hijriMonth: 7, hijriDay: 1, description: '1 Rajab' },
 
   // Sha'ban (Month 8)
-  { name: "Laylat al-Bara'ah", nameArabic: 'ليلة البراءة', hijriMonth: 8, hijriDay: 15, description: "Night of Forgiveness — mid-Sha'ban" },
+  { name: "Mid-Sha'ban", nameArabic: 'النصف من شعبان', hijriMonth: 8, hijriDay: 15, description: "15 Sha'ban" },
 
   // Ramadan (Month 9)
   { name: 'First of Ramadan', nameArabic: 'أول رمضان', hijriMonth: 9, hijriDay: 1, description: 'Beginning of the month of fasting' },
-  { name: 'Laylat al-Qadr (likely)', nameArabic: 'ليلة القدر', hijriMonth: 9, hijriDay: 27, description: 'Night of Power — Quran was first revealed. Seek it in the last 10 odd nights.' },
-  { name: 'Last 10 nights begin', nameArabic: 'العشر الأواخر', hijriMonth: 9, hijriDay: 21, description: 'The blessed last 10 nights of Ramadan begin' },
-  { name: "I'tikaf begins", nameArabic: 'الاعتكاف', hijriMonth: 9, hijriDay: 20, description: 'Traditional start of spiritual retreat in the masjid' },
+  { name: 'Laylat al-Qadr (27th)', nameArabic: 'ليلة القدر', hijriMonth: 9, hijriDay: 27, description: 'The date is not fixed. Seek it in the odd nights of the last ten.' },
+  { name: 'Last 10 nights begin', nameArabic: 'العشر الأواخر', hijriMonth: 9, hijriDay: 21, description: 'The last ten nights of Ramadan' },
+  { name: "I'tikaf begins", nameArabic: 'الاعتكاف', hijriMonth: 9, hijriDay: 20, description: '20 Ramadan' },
 
   // Shawwal (Month 10)
   { name: 'Eid al-Fitr', nameArabic: 'عيد الفطر', hijriMonth: 10, hijriDay: 1, description: 'Festival of Breaking the Fast — marks the end of Ramadan' },
@@ -41,11 +41,11 @@ const ISLAMIC_EVENTS: IslamicEvent[] = [
   // Dhul Qi'dah (Month 11)
 
   // Dhul Hijjah (Month 12)
-  { name: 'First of Dhul Hijjah', nameArabic: 'أول ذي الحجة', hijriMonth: 12, hijriDay: 1, description: 'Beginning of the blessed first 10 days of Dhul Hijjah' },
-  { name: 'Day of Arafah', nameArabic: 'يوم عرفة', hijriMonth: 12, hijriDay: 9, description: 'Standing at Arafah — most virtuous day of the year for fasting' },
+  { name: 'First of Dhul Hijjah', nameArabic: 'أول ذي الحجة', hijriMonth: 12, hijriDay: 1, description: '1 Dhul Hijjah' },
+  { name: 'Day of Arafah', nameArabic: 'يوم عرفة', hijriMonth: 12, hijriDay: 9, description: '9 Dhul Hijjah, the day of standing at Arafah' },
   { name: 'Eid al-Adha', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 10, description: 'Festival of the Sacrifice — commemorates Ibrahim\'s willingness' },
-  { name: 'Eid al-Adha (Day 2)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 11, description: 'Days of Tashreeq — continue celebrations and remembrance' },
-  { name: 'Eid al-Adha (Day 3)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 12, description: 'Days of Tashreeq — remembrance of Allah after each prayer' },
+  { name: 'Eid al-Adha (Day 2)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 11, description: '11 Dhul Hijjah, first of the Days of Tashreeq' },
+  { name: 'Eid al-Adha (Day 3)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 12, description: '12 Dhul Hijjah, second of the Days of Tashreeq' },
   { name: 'Last day of Tashreeq', nameArabic: 'آخر أيام التشريق', hijriMonth: 12, hijriDay: 13, description: 'Last day of the Days of Tashreeq' },
 ];
 
@@ -84,7 +84,8 @@ export function getUpcomingEvents(days: number = 30, fromDate: Date = new Date()
   const seen = new Set<string>();
 
   for (let i = 0; i <= days; i++) {
-    const checkDate = new Date(fromDate.getTime() + i * 86400000);
+    // Calendar days: adding 24 hours repeats or skips a day when clocks change.
+    const checkDate = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + i, 12);
     const hijri = toHijri(checkDate);
     const events = getEventsForDate(hijri);
 
@@ -100,11 +101,20 @@ export function getUpcomingEvents(days: number = 30, fromDate: Date = new Date()
   return results;
 }
 
-/** Recommended fasting days for a Hijri month */
-export function getRecommendedFastingDays(hijriDate: HijriDate): { day: number; reason: string }[] {
-  const days: { day: number; reason: string }[] = [];
+/** 1 Shawwal, and 10 to 13 Dhul Hijjah */
+function isFastingForbidden(month: number, day: number): boolean {
+  return (month === 10 && day === 1) || (month === 12 && day >= 10 && day <= 13);
+}
 
-  // Ayyam al-Beed (White Days): 13th, 14th, 15th of every Hijri month
+/**
+ * Days of voluntary fasting in a Hijri month. A `day` of null is a note about
+ * the whole month. Ramadan gives an empty list: its fast is not voluntary.
+ */
+export function getRecommendedFastingDays(hijriDate: HijriDate): { day: number | null; reason: string }[] {
+  const days: { day: number | null; reason: string }[] = [];
+  if (hijriDate.month === 9) return days;
+
+  // Ayyam al-Beed (White Days): 13th, 14th, 15th of the other months
   days.push({ day: 13, reason: 'Ayyam al-Beed (White Days)' });
   days.push({ day: 14, reason: 'Ayyam al-Beed (White Days)' });
   days.push({ day: 15, reason: 'Ayyam al-Beed (White Days)' });
@@ -113,11 +123,10 @@ export function getRecommendedFastingDays(hijriDate: HijriDate): { day: number; 
   if (hijriDate.month === 1) {
     days.push({ day: 9, reason: "Tasu'a (day before Ashura)" });
     days.push({ day: 10, reason: 'Ashura' });
-    days.push({ day: 11, reason: 'Day after Ashura (recommended to fast with Ashura)' });
   }
 
   if (hijriDate.month === 12) {
-    days.push({ day: 1, reason: 'First 9 days of Dhul Hijjah — highly recommended' });
+    days.push({ day: 1, reason: 'First 9 days of Dhul Hijjah' });
     days.push({ day: 2, reason: 'First 9 days of Dhul Hijjah' });
     days.push({ day: 3, reason: 'First 9 days of Dhul Hijjah' });
     days.push({ day: 4, reason: 'First 9 days of Dhul Hijjah' });
@@ -125,15 +134,18 @@ export function getRecommendedFastingDays(hijriDate: HijriDate): { day: number; 
     days.push({ day: 6, reason: 'First 9 days of Dhul Hijjah' });
     days.push({ day: 7, reason: 'First 9 days of Dhul Hijjah' });
     days.push({ day: 8, reason: 'First 9 days of Dhul Hijjah' });
-    days.push({ day: 9, reason: 'Day of Arafah — fasting expiates sins of two years' });
+    days.push({ day: 9, reason: 'Day of Arafah' });
   }
 
-  // Sha'ban fasting
+  // https://hadeethenc.com/en/browse/hadith/6213
   if (hijriDate.month === 8) {
-    for (let d = 1; d <= 15; d++) {
-      days.push({ day: d, reason: "Fasting in first half of Sha'ban (Sunnah)" });
-    }
+    days.push({ day: null, reason: "The Prophet (peace be upon him) fasted much in Sha'ban" });
   }
 
-  return days.sort((a, b) => a.day - b.day);
+  // Fasting is not allowed on the day of Eid al-Fitr, on Eid al-Adha or on the
+  // days of Tashreeq, whatever list a day came from (13 Dhul Hijjah is also a
+  // white day).
+  return days
+    .filter(({ day }) => day === null || !isFastingForbidden(hijriDate.month, day))
+    .sort((a, b) => (a.day ?? 0) - (b.day ?? 0));
 }

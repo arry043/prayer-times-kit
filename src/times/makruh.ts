@@ -34,8 +34,8 @@ const ZENITH_DURATION = 10;
  */
 export function calculateMakruhTimes(prayerTimes: PrayerTimesResult): MakruhTimes {
   return {
-    // After Fajr prayer until sunrise
-    afterFajr: {
+    // After Fajr prayer until sunrise (counted here from the calculated Fajr)
+    afterFajr: prayerTimes.fajr && {
       start: prayerTimes.fajr,
       end: prayerTimes.sunrise,
     },
@@ -52,8 +52,8 @@ export function calculateMakruhTimes(prayerTimes: PrayerTimesResult): MakruhTime
       end: prayerTimes.dhuhr,
     },
 
-    // After Asr until sunset
-    afterAsr: {
+    // After Asr prayer until sunset (counted here from the calculated Asr)
+    afterAsr: prayerTimes.asr && {
       start: prayerTimes.asr,
       end: prayerTimes.sunset,
     },
@@ -84,6 +84,11 @@ export function isMakruhTime(time: Date, makruhTimes: MakruhTimes): string | nul
   }
   if (t >= makruhTimes.sunset.start.getTime() && t <= makruhTimes.sunset.end.getTime()) {
     return 'sunset';
+  }
+  // The longer periods come last: they share an edge with sunrise and sunset.
+  for (const name of ['afterFajr', 'afterAsr'] as const) {
+    const period = makruhTimes[name];
+    if (period && t >= period.start.getTime() && t <= period.end.getTime()) return name;
   }
 
   return null;

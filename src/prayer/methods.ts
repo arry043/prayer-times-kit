@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Calculation Methods — 22+ international Islamic authorities
+// Calculation Methods — 27 presets, plus Custom
 //
 // Each method defines Fajr angle, Isha angle/interval, and per-prayer
 // minute adjustments specific to that authority.
@@ -32,7 +32,7 @@ function createParams(
     maghribAngle,
     madhab: 'shafi',
     highLatitudeRule: 'middle-of-the-night',
-    polarCircleResolution: 'unresolved',
+    polarCircleResolution: 'latitude-45',
     rounding,
     shafaq: 'general',
     adjustments: { ...ZERO_ADJ },
@@ -108,8 +108,10 @@ export function getMethodParameters(method: CalculationMethodName): CalculationP
     // -----------------------------------------------------------------------
 
     case 'JAKIM':
-      // JAKIM Malaysia — Fajr 20°, Isha 18°
-      return createParams('JAKIM', 20, 18, 0, 0, { dhuhr: 1 });
+      // JAKIM Malaysia — Fajr 18°, Isha 18°. Fajr angle per the Mufti of Selangor,
+      // 3 July 2025 (muftiselangor.gov.my, "Taudhih al-Falak: Fajar Sadiq").
+      // The minute adjustment has not been verified.
+      return createParams('JAKIM', 18, 18, 0, 0, { dhuhr: 1 });
 
     case 'Kementerian':
       // Kementerian Agama Indonesia — Fajr 20°, Isha 18°
@@ -218,7 +220,7 @@ export function listMethods(): MethodInfo[] {
     { name: 'Singapore', label: 'MUIS Singapore', region: 'Singapore, SE Asia', fajrAngle: 20, ishaAngle: 18, ishaInterval: 0 },
     { name: 'Tehran', label: 'University of Tehran', region: 'Iran', fajrAngle: 17.7, ishaAngle: 14, ishaInterval: 0 },
     { name: 'Turkey', label: 'Diyanet (Turkey)', region: 'Turkey', fajrAngle: 18, ishaAngle: 17, ishaInterval: 0 },
-    { name: 'JAKIM', label: 'JAKIM Malaysia', region: 'Malaysia', fajrAngle: 20, ishaAngle: 18, ishaInterval: 0 },
+    { name: 'JAKIM', label: 'JAKIM Malaysia', region: 'Malaysia', fajrAngle: 18, ishaAngle: 18, ishaInterval: 0 },
     { name: 'Kementerian', label: 'Kementerian Agama', region: 'Indonesia', fajrAngle: 20, ishaAngle: 18, ishaInterval: 0 },
     { name: 'UOIF', label: 'UOIF France', region: 'France', fajrAngle: 12, ishaAngle: 12, ishaInterval: 0 },
     { name: 'France15', label: 'France 15\u00b0', region: 'France', fajrAngle: 15, ishaAngle: 15, ishaInterval: 0 },

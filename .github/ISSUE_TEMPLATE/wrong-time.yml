@@ -1,0 +1,31 @@
+name: Wrong time or direction
+description: A prayer time, Hijri date or Qibla bearing looks wrong
+labels: [bug]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Place
+      description: Rounded latitude and longitude are enough. Do not post your home address.
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date and device time zone
+    validations:
+      required: true
+  - type: input
+    id: options
+    attributes:
+      label: Method and options
+  - type: textarea
+    id: difference
+    attributes:
+      label: What you got, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where the expected value comes from

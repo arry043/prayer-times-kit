@@ -6,7 +6,11 @@
 export interface Coordinates {
   latitude: number;
   longitude: number;
-  /** Elevation above sea level in meters. Affects sunrise/sunset accuracy. */
+  /**
+   * Height in meters above the surrounding horizon, NOT above sea level.
+   * Moves sunrise earlier and sunset later. A city on a high plateau sees a
+   * level horizon, so leave this out there.
+   */
   elevation?: number;
 }
 
@@ -25,22 +29,31 @@ export interface PrayerTimesResult {
   coordinates: Coordinates;
   method: CalculationMethodName;
 
-  fajr: Date;
+  /** null when it cannot be worked out here */
+  fajr: Date | null;
   sunrise: Date;
   dhuhr: Date;
-  asr: Date;
+  /** null when the sun is too low for an Asr between Dhuhr and Maghrib */
+  asr: Date | null;
   sunset: Date;
   maghrib: Date;
-  isha: Date;
+  /** null when it cannot be worked out here */
+  isha: Date | null;
+
+  /**
+   * The times that are estimates, and by which rule. A time that is not listed
+   * and not null was worked out from the sun at this place. Empty on a normal day.
+   */
+  estimated: Partial<Record<PrayerName, EstimateRule>>;
 
   /** Get the current prayer based on a given time (defaults to now) */
   currentPrayer(date?: Date): PrayerName | 'none';
 
-  /** Get the next prayer based on a given time (defaults to now) */
+  /** Get the next prayer based on a given time (defaults to now). Never 'sunrise'. */
   nextPrayer(date?: Date): PrayerName | 'none';
 
-  /** Get the time for a specific prayer */
-  timeForPrayer(prayer: PrayerName): Date;
+  /** Get the time for a specific prayer, or null if it cannot be worked out */
+  timeForPrayer(prayer: PrayerName): Date | null;
 }
 
 /** Madhab for Asr calculation */
@@ -49,8 +62,19 @@ export type Madhab = 'shafi' | 'hanafi';
 /** High latitude rule for Fajr/Isha at extreme latitudes */
 export type HighLatitudeRule = 'middle-of-the-night' | 'seventh-of-the-night' | 'twilight-angle';
 
-/** Polar circle resolution strategy */
-export type PolarCircleResolution = 'unresolved' | 'closest-day' | 'closest-city';
+/**
+ * Why a time is an estimate.
+ * - The three night rules: the twilight angle was not reached, or came too far
+ *   from sunrise or sunset, so a share of the night was used.
+ * - 'season-adjusted-twilight': the Moonsighting Committee season table, used
+ *   where the twilight angle is never reached.
+ * - 'latitude-45': the sun does not rise or set at this place, so the whole day
+ *   is that of latitude 45 on the same longitude and hemisphere.
+ */
+export type EstimateRule = HighLatitudeRule | 'season-adjusted-twilight' | 'latitude-45';
+
+/** What happens where the sun does not rise or set */
+export type PolarCircleResolution = 'latitude-45';
 
 /** How to round calculated minutes */
 export type Rounding = 'nearest' | 'up' | 'none';
@@ -60,7 +84,7 @@ export type Shafaq = 'general' | 'ahmer' | 'abyad';
 
 /**
  * All supported calculation methods.
- * Covers 22+ international authorities — the most comprehensive set available.
+ * 27 presets, plus 'Custom'.
  */
 export type CalculationMethodName =
   // Original adhan-js methods (12)
@@ -149,19 +173,21 @@ export interface IslamicEvent {
 // Extended time types
 // ---------------------------------------------------------------------------
 
-/** Sunnah times (night portions) */
+/** Night portions, sunset to the next Fajr. null when that Fajr is null. */
 export interface SunnahTimes {
-  middleOfTheNight: Date;
-  lastThirdOfTheNight: Date;
-  tahajjudStart: Date;
+  middleOfTheNight: Date | null;
+  lastThirdOfTheNight: Date | null;
+  tahajjudStart: Date | null;
 }
 
 /** Makruh (forbidden/disliked) prayer periods */
 export interface MakruhTimes {
-  afterFajr: { start: Date; end: Date };
+  /** null when Fajr is null */
+  afterFajr: { start: Date; end: Date } | null;
   sunrise: { start: Date; end: Date };
   zenith: { start: Date; end: Date };
-  afterAsr: { start: Date; end: Date };
+  /** null when Asr is null */
+  afterAsr: { start: Date; end: Date } | null;
   sunset: { start: Date; end: Date };
 }
 
@@ -173,8 +199,14 @@ export interface DuhaTimes {
 
 /** Fasting times */
 export interface FastingTimes {
-  imsak: Date;   // Fajr minus 10 minutes (precautionary stop eating)
-  iftar: Date;   // Maghrib time
+  /** The fast is counted from Fajr. null when Fajr cannot be worked out. */
+  fajr: Date | null;
+  /** An optional caution margin before Fajr. null unless asked for. */
+  imsak: Date | null;
+  /** Maghrib time */
+  iftar: Date;
+  /** Set when a time is an estimate, and by which rule */
+  estimated: { fajr?: EstimateRule; iftar?: EstimateRule };
 }
 
 /** Jumu'ah information */

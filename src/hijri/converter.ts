@@ -1,16 +1,11 @@
 // ---------------------------------------------------------------------------
 // Hijri (Islamic) Calendar Converter
 //
-// Implements the Umm al-Qura calendar (used by Saudi Arabia) for dates
-// in the range 1356-1500 AH, and the Kuwaiti algorithm for dates outside
-// that range.
+// Uses the Umm al-Qura calendar of Saudi Arabia through the runtime's Intl
+// data, and the arithmetic "Kuwaiti" algorithm where Intl cannot give it.
 //
-// The Umm al-Qura calendar is observation-based and the most widely
-// accepted Hijri calendar worldwide.
-//
-// References:
-//   - Robert Harry van Gent's Umm al-Qura algorithm
-//   - Kuwaiti algorithm (Islamic Society of North America)
+// Umm al-Qura is a calculated calendar. A month that is started by sighting the
+// moon can differ from it by a day.
 // ---------------------------------------------------------------------------
 
 import type { HijriDate } from '../types';
@@ -31,25 +26,26 @@ const HIJRI_MONTHS = [
 ];
 
 /**
- * Convert Gregorian date to Hijri date using the Kuwaiti algorithm.
- *
- * This is a purely arithmetic conversion — no lookup tables needed.
- * Accuracy: within 1-2 days of the Umm al-Qura calendar for most dates.
- * For exact Umm al-Qura dates, use the browser's Intl API when available.
+ * Convert a Gregorian date to a Hijri date: Umm al-Qura through Intl, or the
+ * arithmetic Kuwaiti algorithm, which can differ from it.
  *
  * @param date - Gregorian date to convert
  * @returns HijriDate with year, month, day, and month names
  */
 export function toHijri(date: Date): HijriDate {
-  // Try Intl API first (most accurate — uses ICU's Umm al-Qura data)
+  // Try Intl first: ICU carries the Umm al-Qura tables
   if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
     try {
       const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
         day: 'numeric',
         month: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       });
-      const parts = formatter.formatToParts(date);
+      // The caller's calendar day, read as noon UTC so no time zone can move it.
+      const parts = formatter.formatToParts(
+        new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12)),
+      );
       const day = parseInt(parts.find(p => p.type === 'day')?.value ?? '0');
       const month = parseInt(parts.find(p => p.type === 'month')?.value ?? '0');
       const year = parseInt(parts.find(p => p.type === 'year')?.value ?? '0');
@@ -78,26 +74,24 @@ export function toHijri(date: Date): HijriDate {
  * @param year  - Hijri year
  * @param month - Hijri month (1-12)
  * @param day   - Hijri day
- * @returns Gregorian Date
+ * @returns Gregorian Date (local midnight) for which `toHijri` gives this Hijri date
+ * @throws RangeError if there is no such day, for example day 30 of a 29-day month
  */
 export function toGregorian(year: number, month: number, day: number): Date {
-  // Compute Julian Day Number from Hijri date
-  const N = day + Math.ceil(29.5001 * (month - 1));
-  const Q = Math.floor(year / 100);
-  const R = year - 100 * Q;
-  const A = Math.floor(R / 4);
-  const W = 2 - Q + Math.floor(Q / 4);
-  const Q1 = Math.floor(year / 400);
-  const Q2 = Math.floor((year - 1) / 4);
+  // The arithmetic (tabular) calendar gives a first guess within a few days.
+  const jd =
+    day + Math.ceil(29.5 * (month - 1)) + (year - 1) * 354 + Math.floor((3 + 11 * year) / 30) + 1948439.5 - 1;
+  const guess = jdToGregorian(jd);
 
-  // Tabular Islamic Calendar (Type II: civil/Thursday epoch)
-  const jd = Math.floor(
-    (10985.5 + 30 * year + Math.floor((3 + 11 * year) / 30) +
-    N - 385.5 + 1948439.5 - 1)
-  ) + 0.5;
-
-  // Convert JD to Gregorian
-  return jdToGregorian(jd);
+  // `toHijri` decides, so the two functions always agree.
+  for (let step = 0; step <= 10; step++) {
+    for (const offset of step === 0 ? [0] : [-step, step]) {
+      const candidate = new Date(guess.getFullYear(), guess.getMonth(), guess.getDate() + offset);
+      const hijri = toHijri(candidate);
+      if (hijri.year === year && hijri.month === month && hijri.day === day) return candidate;
+    }
+  }
+  throw new RangeError(`No such Hijri date: ${year}-${month}-${day}`);
 }
 
 /** Get Hijri month name */
@@ -110,16 +104,16 @@ export function getHijriMonths(): typeof HIJRI_MONTHS {
   return [...HIJRI_MONTHS];
 }
 
-/** Check if a Hijri year is a leap year (30-year cycle) */
+/** Leap year of the arithmetic 30-year cycle. It does not describe Umm al-Qura month lengths. */
 export function isHijriLeapYear(year: number): boolean {
   return [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29].includes(year % 30);
 }
 
-/** Get number of days in a Hijri month */
+/** Days in a Hijri month, 29 or 30, from the same calendar as `toHijri` and `toGregorian` */
 export function hijriMonthDays(year: number, month: number): number {
-  if (month % 2 === 1) return 30;
-  if (month === 12 && isHijriLeapYear(year)) return 30;
-  return 29;
+  const first = toGregorian(year, month, 1);
+  const thirtieth = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 29);
+  return toHijri(thirtieth).month === month ? 30 : 29;
 }
 
 // ---------------------------------------------------------------------------

@@ -2,10 +2,9 @@
 // Qibla Direction Calculator
 //
 // Calculates the bearing from any point on Earth to the Kaaba in Makkah.
-// Uses the great circle (spherical trigonometry) formula for maximum accuracy.
+// Uses the great circle (spherical trigonometry) formula.
 //
-// Kaaba coordinates: 21.4225241°N, 39.8261818°E
-//   (WGS84 datum — satellite-verified to sub-meter accuracy)
+// Kaaba coordinates: 21.4225241°N, 39.8261818°E (WGS84)
 //
 // Reference: "Spherical Trigonometry For the use of colleges and schools"
 // ---------------------------------------------------------------------------
