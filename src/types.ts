@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// deen-prayer — Core Types
+// prayer-times-kit — Core Types
 // ---------------------------------------------------------------------------
 
 /** Geographic coordinates with optional elevation */

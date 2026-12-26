@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
-const work = mkdtempSync(join(tmpdir(), 'deen-prayer-pack-'));
+const work = mkdtempSync(join(tmpdir(), 'prayer-times-kit-pack-'));
 const run = (cmd, args, cwd = work) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 const body = `
@@ -31,11 +31,11 @@ try {
   writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'consumer', version: '0.0.0', private: true }));
   run('npm', ['install', '--no-audit', '--no-fund', join(work, tarball)]);
 
-  writeFileSync(join(work, 'esm.mjs'), `import ${names} from 'deen-prayer';\n${body}`);
+  writeFileSync(join(work, 'esm.mjs'), `import ${names} from 'prayer-times-kit';\n${body}`);
   run(process.execPath, ['esm.mjs']);
   console.log('ESM import: ok');
 
-  writeFileSync(join(work, 'cjs.cjs'), `const ${names} = require('deen-prayer');\n${body}`);
+  writeFileSync(join(work, 'cjs.cjs'), `const ${names} = require('prayer-times-kit');\n${body}`);
   run(process.execPath, ['cjs.cjs']);
   console.log('CommonJS require: ok');
 
@@ -43,8 +43,8 @@ try {
   writeFileSync(
     join(work, 'same.mjs'),
     `import { createRequire } from 'node:module';
-import * as esm from 'deen-prayer';
-const cjs = createRequire(import.meta.url)('deen-prayer');
+import * as esm from 'prayer-times-kit';
+const cjs = createRequire(import.meta.url)('prayer-times-kit');
 // Node adds these when ESM imports a CommonJS package ('module.exports' since Node 23); none is an export of ours.
 const names = Object.keys(esm).filter((k) => !['default', '__esModule', 'module.exports'].includes(k));
 const a = names.sort().join();
@@ -55,7 +55,7 @@ console.log(names.length);
   );
   console.log(`Same export names: ok (${run(process.execPath, ['same.mjs']).trim()})`);
 
-  const types = `import ${names} from 'deen-prayer';\nimport type { PrayerTimesResult } from 'deen-prayer';\n${body}const typed: PrayerTimesResult = times;\nexport { typed };\n`;
+  const types = `import ${names} from 'prayer-times-kit';\nimport type { PrayerTimesResult } from 'prayer-times-kit';\n${body}const typed: PrayerTimesResult = times;\nexport { typed };\n`;
   writeFileSync(join(work, 'types-esm.mts'), types);
   writeFileSync(join(work, 'types-cjs.cts'), types);
   const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');

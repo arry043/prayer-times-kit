@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
-// deen-prayer — Islamic prayer times, Qibla direction and Hijri dates
+// prayer-times-kit — Islamic prayer times, Qibla direction and Hijri dates
 //
 // Zero runtime dependencies. TypeScript. 27 method presets.
 //
-// https://github.com/nxbeeeel/deen-prayer
+// https://github.com/nxbeeeel/prayer-times-kit
 // ---------------------------------------------------------------------------
 
 // Core prayer time calculation

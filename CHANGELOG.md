@@ -5,6 +5,7 @@
 **Calculated times and types have changed.**
 
 ### Changed
+- The package and the repository are now called `prayer-times-kit` (before: `deen-prayer`).
 - `fajr`, `asr` and `isha` are `Date | null`, and so is `timeForPrayer`. null means the time cannot be
   worked out here, or would be out of order. When Isha would reach the next Fajr, that Isha is null.
 - Latitude 45 is used only where the sun does not rise or set. Real sunrise, Dhuhr and sunset are no
@@ -35,7 +36,7 @@
 - `toGregorian` returned dates around the year 772. It is now the inverse of `toHijri`.
 - Fasting suggestions no longer include 13 Dhul Hijjah.
 - `package.json` no longer points at a `dist/index.mjs` that the build never produced.
-- Repository links point to `nxbeeeel/deen-prayer`.
+- Repository links point to the right place.
 
 ### Documentation
 - README: 27 method presets with a source or "unverified" for each, limits, and
