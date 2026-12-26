@@ -3,7 +3,7 @@
 //
 // Core engine that computes all prayer times for a given date and location.
 // Supports 22+ calculation methods, elevation correction, high latitude
-// rules, and polar circle resolution.
+// rules, and an estimate, marked as one, where a day cannot be worked out.
 //
 // Based on Jean Meeus "Astronomical Algorithms" with improvements:
 //   - Elevation-based sunrise/sunset correction
@@ -21,6 +21,7 @@ import type {
   HighLatitudeRule,
   PrayerAdjustments,
   Rounding,
+  EstimateRule,
 } from '../types';
 import { computeSolarTime, seasonAdjustedMorningTwilight, seasonAdjustedEveningTwilight } from '../astronomy/solar';
 import { dayOfYear } from '../astronomy/julian';
@@ -76,6 +77,197 @@ function roundMinute(date: Date, rounding: Rounding): Date {
 }
 
 // ---------------------------------------------------------------------------
+// High latitudes
+// ---------------------------------------------------------------------------
+
+// These are the rules of the deen.in app, brought over with their reasons.
+//
+// Above 48 degrees, astronomical twilight can last all night in summer. With the
+// middle-of-the-night cap, Isha and Fajr then land on the same instant, so one
+// seventh of the night is used there. The distance from the equator decides, so
+// that the far south gets the same rule as the north at the same latitude.
+const SEVENTH_OF_THE_NIGHT_ABOVE = 48;
+
+// Where the day cannot be worked out at the place itself (the sun does not rise
+// or set, or the times would come out of order), the whole day is taken from the
+// same longitude at 45 degrees in the same hemisphere, on the same date, with
+// the same method. 45 degrees is the reference latitude attributed to the
+// Muslim World League Fiqh Council, ninth session.
+const POLAR_REFERENCE_LATITUDE = 45;
+
+function recommendedHighLatitudeRule(latitude: number): HighLatitudeRule {
+  return Math.abs(latitude) > SEVENTH_OF_THE_NIGHT_ABOVE ? 'seventh-of-the-night' : 'middle-of-the-night';
+}
+
+/** Noon on the caller's calendar day, `offset` days later. Time of day and clock changes drop out here. */
+function calendarDay(date: Date, offset = 0): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
+}
+
+// ---------------------------------------------------------------------------
+// One day at one place
+// ---------------------------------------------------------------------------
+
+type Estimates = Partial<Record<PrayerName, EstimateRule>>;
+
+interface SolvedDay {
+  /** Times with the method's own minute adjustments, before the user's and before rounding */
+  times: Record<PrayerName, Date>;
+  estimated: Estimates;
+}
+
+/** `day` must come from `calendarDay`. Times that cannot be worked out are invalid Dates. */
+function solveDay(
+  coords: Coordinates,
+  day: Date,
+  params: CalculationParameters,
+  rule: HighLatitudeRule
+): SolvedDay {
+  const elevation = coords.elevation ?? 0;
+  const year = day.getFullYear();
+  const month = day.getMonth();
+  const dayOfMonth = day.getDate();
+  const ruled: CalculationParameters = { ...params, highLatitudeRule: rule };
+  const estimated: Estimates = {};
+
+  const solarTime = computeSolarTime(day, coords.latitude, coords.longitude, elevation);
+
+  const dhuhrTime = hoursToDate(solarTime.transit, year, month, dayOfMonth);
+  const sunriseTime = hoursToDate(solarTime.sunrise, year, month, dayOfMonth);
+  const sunsetTime = hoursToDate(solarTime.sunset, year, month, dayOfMonth);
+  const asrTime = hoursToDate(solarTime.afternoon(shadowLength(params.madhab)), year, month, dayOfMonth);
+
+  // Tomorrow's sunrise (needed for night duration)
+  const tomorrow = calendarDay(day, 1);
+  const tomorrowSolar = computeSolarTime(tomorrow, coords.latitude, coords.longitude, elevation);
+  const tomorrowSunrise = hoursToDate(tomorrowSolar.sunrise, tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate());
+
+  // Night duration in seconds
+  const night = (tomorrowSunrise.getTime() - sunsetTime.getTime()) / 1000;
+  const moonsighting = params.method === 'MoonsightingCommittee';
+
+  // --- Fajr ---
+  let fajrTime = hoursToDate(solarTime.hourAngle(-1 * params.fajrAngle, false), year, month, dayOfMonth);
+  const fajrAngleReached = isValidDate(fajrTime);
+
+  // MoonsightingCommittee high latitude special case
+  if (moonsighting && coords.latitude >= 55) {
+    fajrTime = addSeconds(sunriseTime, -night / 7);
+    if (!fajrAngleReached) estimated.fajr = 'seventh-of-the-night';
+  }
+
+  // Safe Fajr bound (high latitude protection)
+  const safeFajr = moonsighting
+    ? seasonAdjustedMorningTwilight(coords.latitude, dayOfYear(day), year, sunriseTime)
+    : addSeconds(sunriseTime, -(nightPortions(ruled).fajr * night));
+
+  if (!isValidDate(fajrTime) || safeFajr > fajrTime) {
+    fajrTime = safeFajr;
+    // The season bound is part of the Moonsighting Committee method at every
+    // latitude, so it is only an estimate when the angle is never reached.
+    if (!moonsighting) estimated.fajr = rule;
+    else if (!fajrAngleReached) estimated.fajr = 'season-adjusted-twilight';
+  }
+
+  // --- Isha ---
+  let ishaTime: Date;
+  if (params.ishaInterval > 0) {
+    ishaTime = addMinutes(sunsetTime, params.ishaInterval);
+  } else {
+    ishaTime = hoursToDate(solarTime.hourAngle(-1 * params.ishaAngle, true), year, month, dayOfMonth);
+    const ishaAngleReached = isValidDate(ishaTime);
+
+    // MoonsightingCommittee high latitude special case
+    if (moonsighting && coords.latitude >= 55) {
+      ishaTime = addSeconds(sunsetTime, night / 7);
+      if (!ishaAngleReached) estimated.isha = 'seventh-of-the-night';
+    }
+
+    // Safe Isha bound
+    const safeIsha = moonsighting
+      ? seasonAdjustedEveningTwilight(coords.latitude, dayOfYear(day), year, sunsetTime, params.shafaq)
+      : addSeconds(sunsetTime, nightPortions(ruled).isha * night);
+
+    if (!isValidDate(ishaTime) || safeIsha < ishaTime) {
+      ishaTime = safeIsha;
+      if (!moonsighting) estimated.isha = rule;
+      else if (!ishaAngleReached) estimated.isha = 'season-adjusted-twilight';
+    }
+  }
+
+  // --- Maghrib ---
+  let maghribTime = sunsetTime;
+  if (params.maghribAngle > 0) {
+    const angleBasedMaghrib = hoursToDate(solarTime.hourAngle(-1 * params.maghribAngle, true), year, month, dayOfMonth);
+    if (isValidDate(angleBasedMaghrib) && sunsetTime < angleBasedMaghrib && ishaTime > angleBasedMaghrib) {
+      maghribTime = angleBasedMaghrib;
+    }
+  }
+
+  const own = params.methodAdjustments;
+  return {
+    times: {
+      fajr: addMinutes(fajrTime, own.fajr),
+      sunrise: addMinutes(sunriseTime, own.sunrise),
+      dhuhr: addMinutes(dhuhrTime, own.dhuhr),
+      asr: addMinutes(asrTime, own.asr),
+      sunset: sunsetTime,
+      maghrib: addMinutes(maghribTime, own.maghrib),
+      isha: addMinutes(ishaTime, own.isha),
+    },
+    estimated,
+  };
+}
+
+/** All times exist, in order as they will be shown (rounded), inside one day. */
+function isFullDay({ times }: SolvedDay, rounding: Rounding): boolean {
+  const [fajr, sunrise, dhuhr, asr, sunset, maghrib, isha] = (
+    ['fajr', 'sunrise', 'dhuhr', 'asr', 'sunset', 'maghrib', 'isha'] as const
+  ).map((name) => roundMinute(times[name], rounding));
+  const order = [fajr, sunrise, dhuhr, asr, maghrib, isha];
+  return (
+    isValidDate(sunset) &&
+    order.every((t, i) => isValidDate(t) && (i === 0 || order[i - 1] < t)) &&
+    isha.getTime() - fajr.getTime() < 24 * 3600 * 1000
+  );
+}
+
+/** The day as published: from the place itself, or from latitude 45 where the place has no full day. */
+function dayFor(
+  coords: Coordinates,
+  day: Date,
+  params: CalculationParameters,
+  override: HighLatitudeRule | undefined
+): SolvedDay {
+  const rule = override ?? recommendedHighLatitudeRule(coords.latitude);
+  const reference: Coordinates = {
+    latitude: coords.latitude < 0 ? -POLAR_REFERENCE_LATITUDE : POLAR_REFERENCE_LATITUDE,
+    longitude: coords.longitude,
+  };
+  const referenceRule = override ?? recommendedHighLatitudeRule(reference.latitude);
+
+  const local = solveDay(coords, day, params, rule);
+  if (isFullDay(local, params.rounding)) {
+    // Isha must also come before the next Fajr. A fixed Isha interval can run
+    // past it where the summer night is very short.
+    const next = solveDay(coords, calendarDay(day, 1), params, rule);
+    const nextFajr = isFullDay(next, params.rounding)
+      ? next.times.fajr
+      : solveDay(reference, calendarDay(day, 1), params, referenceRule).times.fajr;
+    // Below the reference latitude there is nowhere better to take the day from.
+    const inTime = roundMinute(local.times.isha, params.rounding) < roundMinute(nextFajr, params.rounding);
+    if (inTime || Math.abs(coords.latitude) <= POLAR_REFERENCE_LATITUDE) return local;
+  } else if (Math.abs(coords.latitude) <= POLAR_REFERENCE_LATITUDE) {
+    return local;
+  }
+
+  const borrowed = solveDay(reference, day, params, referenceRule);
+  const estimated: Estimates = {};
+  for (const name of Object.keys(borrowed.times) as PrayerName[]) estimated[name] = 'latitude-45';
+  return { times: borrowed.times, estimated };
+}
+
+// ---------------------------------------------------------------------------
 // Main calculation function
 // ---------------------------------------------------------------------------
 
@@ -84,7 +276,10 @@ export interface CalculateOptions {
   method?: CalculationMethodName;
   /** Madhab for Asr (default: 'shafi') */
   madhab?: Madhab;
-  /** High latitude rule (default: 'middle-of-the-night') */
+  /**
+   * High latitude rule. Default: 'seventh-of-the-night' more than 48 degrees
+   * from the equator, north or south, otherwise 'middle-of-the-night'.
+   */
   highLatitudeRule?: HighLatitudeRule;
   /** Manual minute adjustments per prayer */
   adjustments?: Partial<PrayerAdjustments>;
@@ -131,7 +326,6 @@ export function calculatePrayerTimes(
 
   // Apply user overrides
   if (options.madhab) params.madhab = options.madhab;
-  if (options.highLatitudeRule) params.highLatitudeRule = options.highLatitudeRule;
   if (options.rounding) params.rounding = options.rounding;
 
   // Custom method angles
@@ -150,116 +344,21 @@ export function calculatePrayerTimes(
     }
   }
 
-  const elevation = coords.elevation ?? 0;
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const day = date.getDate();
+  // The result depends on the caller's calendar day only, never on the time of day.
+  const solved = dayFor(coords, calendarDay(date), params, options.highLatitudeRule);
 
-  // Compute solar data for today
-  let solarTime = computeSolarTime(date, coords.latitude, coords.longitude, elevation);
-
-  // Compute times in hours UT
-  let dhuhrTime = hoursToDate(solarTime.transit, year, month, day);
-  let sunriseTime = hoursToDate(solarTime.sunrise, year, month, day);
-  let sunsetTime = hoursToDate(solarTime.sunset, year, month, day);
-
-  // Polar circle handling — if sunrise/sunset is invalid
-  if ((!isValidDate(sunriseTime) || !isValidDate(sunsetTime)) && params.polarCircleResolution !== 'unresolved') {
-    // Try closest previous/next day with valid sunrise/sunset
-    for (let offset = 1; offset <= 180; offset++) {
-      const tryDate = new Date(date.getTime() + offset * 86400000);
-      const trySolar = computeSolarTime(tryDate, coords.latitude, coords.longitude, elevation);
-      const trySunrise = hoursToDate(trySolar.sunrise, year, month, day);
-      const trySunset = hoursToDate(trySolar.sunset, year, month, day);
-
-      if (isValidDate(trySunrise) && isValidDate(trySunset)) {
-        solarTime = trySolar;
-        sunriseTime = trySunrise;
-        sunsetTime = trySunset;
-        dhuhrTime = hoursToDate(trySolar.transit, year, month, day);
-        break;
-      }
-    }
-  }
-
-  // Asr
-  const asrTime = hoursToDate(solarTime.afternoon(shadowLength(params.madhab)), year, month, day);
-
-  // Tomorrow's sunrise (needed for night duration)
-  const tomorrow = new Date(date.getTime() + 86400000);
-  const tomorrowSolar = computeSolarTime(tomorrow, coords.latitude, coords.longitude, elevation);
-  const tomorrowSunrise = hoursToDate(tomorrowSolar.sunrise, tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate());
-
-  // Night duration in seconds
-  const night = (tomorrowSunrise.getTime() - sunsetTime.getTime()) / 1000;
-
-  // --- Fajr ---
-  let fajrTime = hoursToDate(solarTime.hourAngle(-1 * params.fajrAngle, false), year, month, day);
-
-  // MoonsightingCommittee high latitude special case
-  if (params.method === 'MoonsightingCommittee' && coords.latitude >= 55) {
-    const nightFraction = night / 7;
-    fajrTime = addSeconds(sunriseTime, -nightFraction);
-  }
-
-  // Safe Fajr bound (high latitude protection)
-  const safeFajr = params.method === 'MoonsightingCommittee'
-    ? seasonAdjustedMorningTwilight(coords.latitude, dayOfYear(date), year, sunriseTime)
-    : addSeconds(sunriseTime, -(nightPortions(params).fajr * night));
-
-  if (!isValidDate(fajrTime) || safeFajr > fajrTime) {
-    fajrTime = safeFajr;
-  }
-
-  // --- Isha ---
-  let ishaTime: Date;
-  if (params.ishaInterval > 0) {
-    ishaTime = addMinutes(sunsetTime, params.ishaInterval);
-  } else {
-    ishaTime = hoursToDate(solarTime.hourAngle(-1 * params.ishaAngle, true), year, month, day);
-
-    // MoonsightingCommittee high latitude special case
-    if (params.method === 'MoonsightingCommittee' && coords.latitude >= 55) {
-      const nightFraction = night / 7;
-      ishaTime = addSeconds(sunsetTime, nightFraction);
-    }
-
-    // Safe Isha bound
-    const safeIsha = params.method === 'MoonsightingCommittee'
-      ? seasonAdjustedEveningTwilight(coords.latitude, dayOfYear(date), year, sunsetTime, params.shafaq)
-      : addSeconds(sunsetTime, nightPortions(params).isha * night);
-
-    if (!isValidDate(ishaTime) || safeIsha < ishaTime) {
-      ishaTime = safeIsha;
-    }
-  }
-
-  // --- Maghrib ---
-  let maghribTime = sunsetTime;
-  if (params.maghribAngle > 0) {
-    const angleBasedMaghrib = hoursToDate(solarTime.hourAngle(-1 * params.maghribAngle, true), year, month, day);
-    if (isValidDate(angleBasedMaghrib) && sunsetTime < angleBasedMaghrib && ishaTime > angleBasedMaghrib) {
-      maghribTime = angleBasedMaghrib;
-    }
-  }
-
-  // --- Apply adjustments ---
-  const fajrAdj = (params.adjustments.fajr) + (params.methodAdjustments.fajr);
-  const sunriseAdj = (params.adjustments.sunrise) + (params.methodAdjustments.sunrise);
-  const dhuhrAdj = (params.adjustments.dhuhr) + (params.methodAdjustments.dhuhr);
-  const asrAdj = (params.adjustments.asr) + (params.methodAdjustments.asr);
-  const maghribAdj = (params.adjustments.maghrib) + (params.methodAdjustments.maghrib);
-  const ishaAdj = (params.adjustments.isha) + (params.methodAdjustments.isha);
-
+  // --- User adjustments, then rounding ---
+  const adjust = params.adjustments;
   const rnd = params.rounding;
+  const { times, estimated } = solved;
 
-  const fajr = roundMinute(addMinutes(fajrTime, fajrAdj), rnd);
-  const sunrise = roundMinute(addMinutes(sunriseTime, sunriseAdj), rnd);
-  const dhuhr = roundMinute(addMinutes(dhuhrTime, dhuhrAdj), rnd);
-  const asr = roundMinute(addMinutes(asrTime, asrAdj), rnd);
-  const sunset = roundMinute(sunsetTime, rnd);
-  const maghrib = roundMinute(addMinutes(maghribTime, maghribAdj), rnd);
-  const isha = roundMinute(addMinutes(ishaTime, ishaAdj), rnd);
+  const fajr = roundMinute(addMinutes(times.fajr, adjust.fajr), rnd);
+  const sunrise = roundMinute(addMinutes(times.sunrise, adjust.sunrise), rnd);
+  const dhuhr = roundMinute(addMinutes(times.dhuhr, adjust.dhuhr), rnd);
+  const asr = roundMinute(addMinutes(times.asr, adjust.asr), rnd);
+  const sunset = roundMinute(times.sunset, rnd);
+  const maghrib = roundMinute(addMinutes(times.maghrib, adjust.maghrib), rnd);
+  const isha = roundMinute(addMinutes(times.isha, adjust.isha), rnd);
 
   return {
     date,
@@ -272,6 +371,7 @@ export function calculatePrayerTimes(
     sunset,
     maghrib,
     isha,
+    estimated,
 
     currentPrayer(now: Date = new Date()): PrayerName | 'none' {
       if (now >= isha) return 'isha';

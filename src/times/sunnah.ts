@@ -24,7 +24,8 @@ export function calculateSunnahTimes(
 ): SunnahTimes {
   const today = calculatePrayerTimes(coords, date, options);
 
-  const tomorrow = new Date(date.getTime() + 86400000);
+  // The next calendar day; adding 24 hours stays on the same day when clocks go back.
+  const tomorrow = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12);
   const tomorrowTimes = calculatePrayerTimes(coords, tomorrow, options);
 
   // Night duration: sunset to tomorrow's sunrise

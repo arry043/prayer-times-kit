@@ -33,6 +33,12 @@ export interface PrayerTimesResult {
   maghrib: Date;
   isha: Date;
 
+  /**
+   * The times that are estimates, and by which rule. A time that is not listed
+   * was worked out from the sun at this place. Empty on a normal day.
+   */
+  estimated: Partial<Record<PrayerName, EstimateRule>>;
+
   /** Get the current prayer based on a given time (defaults to now) */
   currentPrayer(date?: Date): PrayerName | 'none';
 
@@ -49,8 +55,19 @@ export type Madhab = 'shafi' | 'hanafi';
 /** High latitude rule for Fajr/Isha at extreme latitudes */
 export type HighLatitudeRule = 'middle-of-the-night' | 'seventh-of-the-night' | 'twilight-angle';
 
-/** Polar circle resolution strategy */
-export type PolarCircleResolution = 'unresolved' | 'closest-day' | 'closest-city';
+/**
+ * Why a time is an estimate.
+ * - The three night rules: the twilight angle was not reached, or came too far
+ *   from sunrise or sunset, so a share of the night was used.
+ * - 'season-adjusted-twilight': the Moonsighting Committee season table, used
+ *   where the twilight angle is never reached.
+ * - 'latitude-45': the day cannot be worked out at this place, so the whole day
+ *   is that of latitude 45 on the same longitude and hemisphere.
+ */
+export type EstimateRule = HighLatitudeRule | 'season-adjusted-twilight' | 'latitude-45';
+
+/** What happens where a day cannot be worked out at the place itself */
+export type PolarCircleResolution = 'latitude-45';
 
 /** How to round calculated minutes */
 export type Rounding = 'nearest' | 'up' | 'none';

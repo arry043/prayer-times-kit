@@ -39,9 +39,10 @@ export function isLeapYear(year: number): boolean {
 
 /** Day of year (1-366) for a given date */
 export function dayOfYear(date: Date): number {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const diff = date.getTime() - start.getTime();
-  return Math.floor(diff / 86400000);
+  // Counted between calendar days in UTC, so a clock change cannot shift it.
+  const start = Date.UTC(date.getFullYear(), 0, 0);
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.round((day - start) / 86400000);
 }
 
 /**
