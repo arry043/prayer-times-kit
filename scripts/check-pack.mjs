@@ -45,8 +45,8 @@ try {
     `import { createRequire } from 'node:module';
 import * as esm from 'deen-prayer';
 const cjs = createRequire(import.meta.url)('deen-prayer');
-// Node adds 'default' and '__esModule' when ESM imports a CommonJS package; neither is an export of ours.
-const names = Object.keys(esm).filter((k) => k !== 'default' && k !== '__esModule');
+// Node adds these when ESM imports a CommonJS package ('module.exports' since Node 23); none is an export of ours.
+const names = Object.keys(esm).filter((k) => !['default', '__esModule', 'module.exports'].includes(k));
 const a = names.sort().join();
 const b = Object.keys(cjs).filter((k) => k !== '__esModule').sort().join();
 if (a !== b) throw new Error('ESM and CommonJS exports differ:\\n' + a + '\\n' + b);
