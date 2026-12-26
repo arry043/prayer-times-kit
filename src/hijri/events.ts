@@ -84,7 +84,8 @@ export function getUpcomingEvents(days: number = 30, fromDate: Date = new Date()
   const seen = new Set<string>();
 
   for (let i = 0; i <= days; i++) {
-    const checkDate = new Date(fromDate.getTime() + i * 86400000);
+    // Calendar days: adding 24 hours repeats or skips a day when clocks change.
+    const checkDate = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + i, 12);
     const hijri = toHijri(checkDate);
     const events = getEventsForDate(hijri);
 
@@ -98,6 +99,11 @@ export function getUpcomingEvents(days: number = 30, fromDate: Date = new Date()
   }
 
   return results;
+}
+
+/** 1 Shawwal, and 10 to 13 Dhul Hijjah */
+function isFastingForbidden(month: number, day: number): boolean {
+  return (month === 10 && day === 1) || (month === 12 && day >= 10 && day <= 13);
 }
 
 /** Recommended fasting days for a Hijri month */
@@ -135,5 +141,10 @@ export function getRecommendedFastingDays(hijriDate: HijriDate): { day: number; 
     }
   }
 
-  return days.sort((a, b) => a.day - b.day);
+  // Fasting is not allowed on the day of Eid al-Fitr, on Eid al-Adha or on the
+  // days of Tashreeq, whatever list a day came from (13 Dhul Hijjah is also a
+  // white day).
+  return days
+    .filter(({ day }) => !isFastingForbidden(hijriDate.month, day))
+    .sort((a, b) => a.day - b.day);
 }

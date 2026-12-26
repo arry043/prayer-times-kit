@@ -48,8 +48,12 @@ export function toHijri(date: Date): HijriDate {
         day: 'numeric',
         month: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       });
-      const parts = formatter.formatToParts(date);
+      // The caller's calendar day, read as noon UTC so no time zone can move it.
+      const parts = formatter.formatToParts(
+        new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12)),
+      );
       const day = parseInt(parts.find(p => p.type === 'day')?.value ?? '0');
       const month = parseInt(parts.find(p => p.type === 'month')?.value ?? '0');
       const year = parseInt(parts.find(p => p.type === 'year')?.value ?? '0');
@@ -78,26 +82,24 @@ export function toHijri(date: Date): HijriDate {
  * @param year  - Hijri year
  * @param month - Hijri month (1-12)
  * @param day   - Hijri day
- * @returns Gregorian Date
+ * @returns Gregorian Date (local midnight) for which `toHijri` gives this Hijri date
+ * @throws RangeError if there is no such day, for example day 30 of a 29-day month
  */
 export function toGregorian(year: number, month: number, day: number): Date {
-  // Compute Julian Day Number from Hijri date
-  const N = day + Math.ceil(29.5001 * (month - 1));
-  const Q = Math.floor(year / 100);
-  const R = year - 100 * Q;
-  const A = Math.floor(R / 4);
-  const W = 2 - Q + Math.floor(Q / 4);
-  const Q1 = Math.floor(year / 400);
-  const Q2 = Math.floor((year - 1) / 4);
+  // The arithmetic (tabular) calendar gives a first guess within a few days.
+  const jd =
+    day + Math.ceil(29.5 * (month - 1)) + (year - 1) * 354 + Math.floor((3 + 11 * year) / 30) + 1948439.5 - 1;
+  const guess = jdToGregorian(jd);
 
-  // Tabular Islamic Calendar (Type II: civil/Thursday epoch)
-  const jd = Math.floor(
-    (10985.5 + 30 * year + Math.floor((3 + 11 * year) / 30) +
-    N - 385.5 + 1948439.5 - 1)
-  ) + 0.5;
-
-  // Convert JD to Gregorian
-  return jdToGregorian(jd);
+  // `toHijri` decides, so the two functions always agree.
+  for (let step = 0; step <= 10; step++) {
+    for (const offset of step === 0 ? [0] : [-step, step]) {
+      const candidate = new Date(guess.getFullYear(), guess.getMonth(), guess.getDate() + offset);
+      const hijri = toHijri(candidate);
+      if (hijri.year === year && hijri.month === month && hijri.day === day) return candidate;
+    }
+  }
+  throw new RangeError(`No such Hijri date: ${year}-${month}-${day}`);
 }
 
 /** Get Hijri month name */
