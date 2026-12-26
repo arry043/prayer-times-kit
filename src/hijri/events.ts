@@ -44,8 +44,8 @@ const ISLAMIC_EVENTS: IslamicEvent[] = [
   { name: 'First of Dhul Hijjah', nameArabic: 'أول ذي الحجة', hijriMonth: 12, hijriDay: 1, description: '1 Dhul Hijjah' },
   { name: 'Day of Arafah', nameArabic: 'يوم عرفة', hijriMonth: 12, hijriDay: 9, description: '9 Dhul Hijjah, the day of standing at Arafah' },
   { name: 'Eid al-Adha', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 10, description: 'Festival of the Sacrifice — commemorates Ibrahim\'s willingness' },
-  { name: 'Eid al-Adha (Day 2)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 11, description: 'Days of Tashreeq — continue celebrations and remembrance' },
-  { name: 'Eid al-Adha (Day 3)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 12, description: 'Days of Tashreeq — remembrance of Allah after each prayer' },
+  { name: 'Eid al-Adha (Day 2)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 11, description: '11 Dhul Hijjah, first of the Days of Tashreeq' },
+  { name: 'Eid al-Adha (Day 3)', nameArabic: 'عيد الأضحى', hijriMonth: 12, hijriDay: 12, description: '12 Dhul Hijjah, second of the Days of Tashreeq' },
   { name: 'Last day of Tashreeq', nameArabic: 'آخر أيام التشريق', hijriMonth: 12, hijriDay: 13, description: 'Last day of the Days of Tashreeq' },
 ];
 

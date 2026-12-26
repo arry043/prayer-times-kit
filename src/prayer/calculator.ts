@@ -89,7 +89,7 @@ const SEVENTH_OF_THE_NIGHT_ABOVE = 48;
 // Only where the sun does not rise or set at the place, the whole day is taken
 // from the same longitude at 45 degrees in the same hemisphere, on the same
 // date, with the same method. This is a choice of this library and of the
-// deen.in app, under scholarly review. It is not a council ruling.
+// deen.in app, not yet reviewed by a scholar. It is not a council ruling.
 //
 // Everywhere else the sun's own times are kept. A Fajr, Asr or Isha that cannot
 // be worked out, or comes out of order, is null. No other time is borrowed.
@@ -280,7 +280,7 @@ function checkedDay(
 /**
  * The day as published. A fixed Isha interval, or a night rule, can put Isha at
  * or after the next Fajr where the summer night is very short. Then that Isha
- * and that Fajr are null; every other time stays.
+ * is null. Fajr stays: it does not depend on Isha, and a fast starts at it.
  */
 function dayFor(
   coords: Coordinates,
@@ -293,10 +293,9 @@ function dayFor(
     !!isha && !!fajr && roundMinute(isha, params.rounding) >= roundMinute(fajr, params.rounding);
 
   const today = on(0);
-  const fajr = reaches(on(-1).isha, today.fajr) ? null : today.fajr;
   const isha = reaches(today.isha, on(1).fajr) ? null : today.isha;
-  const result: CheckedDay = { ...today, fajr, isha, estimated: { ...today.estimated } };
-  if (!fajr) delete result.estimated.fajr;
+  const result: CheckedDay = { ...today, isha, estimated: { ...today.estimated } };
+  if (!result.fajr) delete result.estimated.fajr;
   if (!result.asr) delete result.estimated.asr;
   if (!isha) delete result.estimated.isha;
   return result;

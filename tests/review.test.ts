@@ -35,11 +35,12 @@ describe('high latitudes: only what is missing changes', () => {
     expect(calculateFastingTimes(t).iftar).toBe(t.maghrib);
   });
 
-  test('Isha that would reach the next Fajr is null, and so is that Fajr', () => {
+  test('Isha that would reach the next Fajr is null; Fajr stays, marked as an estimate', () => {
     const t = june();
     expect(t.isha).toBeNull();
-    expect(t.fajr).toBeNull();
-    expect(t.estimated).toEqual({});
+    expect(t.fajr).not.toBeNull();
+    expect(t.fajr!.getTime()).toBeLessThan(t.sunrise.getTime());
+    expect(Object.keys(t.estimated)).toEqual(['fajr']);
     expect(t.timeForPrayer('isha')).toBeNull();
   });
 
@@ -71,11 +72,20 @@ describe('high latitudes: only what is missing changes', () => {
     expect(t.nextPrayer(new Date(t.sunrise.getTime() - 60000))).toBe('dhuhr');
     expect(formatPrayerTime(t.isha)).toBe('--:--');
     expect(formatTimeUntil(t.isha)).toBe('--:--');
-    expect(calculateMakruhTimes(t).afterFajr).toBeNull();
     expect(isMakruhTime(evening, calculateMakruhTimes(t))).toBeNull();
+    // The fast still has its start, marked as an estimate.
+    const fast = calculateFastingTimes(t);
+    expect(fast.fajr).toEqual(t.fajr);
+    expect(fast.estimated.fajr).toBeDefined();
+    expect(fastingDuration(fast)).not.toBeNull();
+  });
+
+  test('helpers pass on a null Fajr (Tromso, Turkey, 17 May 2027)', () => {
+    const t = calculatePrayerTimes(TROMSO, day(2027, 5, 17), { method: 'Turkey' });
+    expect(calculateMakruhTimes(t).afterFajr).toBeNull();
     const fast = calculateFastingTimes(t, 10);
     expect([fast.fajr, fast.imsak, fastingDuration(fast)]).toEqual([null, null, null]);
-    expect(calculateSunnahTimes(NORTH_65, day(2026, 6, 21), { method: 'UmmAlQura' })).toEqual({
+    expect(calculateSunnahTimes(TROMSO, day(2027, 5, 16), { method: 'Turkey' })).toEqual({
       middleOfTheNight: null,
       lastThirdOfTheNight: null,
       tahajjudStart: null,

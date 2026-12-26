@@ -6,7 +6,7 @@
 
 ### Changed
 - `fajr`, `asr` and `isha` are `Date | null`, and so is `timeForPrayer`. null means the time cannot be
-  worked out here, or would be out of order. When Isha would reach the next Fajr, both are null.
+  worked out here, or would be out of order. When Isha would reach the next Fajr, that Isha is null.
 - Latitude 45 is used only where the sun does not rise or set. Real sunrise, Dhuhr and sunset are no
   longer replaced because another time was missing.
 - `nextPrayer` never returns sunrise. Night portions end at the next Fajr, not sunrise.

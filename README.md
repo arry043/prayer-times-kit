@@ -128,14 +128,14 @@ rise or set. These are calculation conventions, not a ruling. Ask your local mos
   `'seventh-of-the-night'`; otherwise `'middle-of-the-night'`.
 - **Latitude 45.** Only when the sun does not rise or does not set at the place, the **whole day** is
   that of latitude 45 on the same longitude and hemisphere. This is a choice of this library and of the
-  deen.in app, under scholarly review. It is not a council ruling.
+  deen.in app, not yet reviewed by a scholar. It is not a council ruling.
   [Dar al-Ifta al-Misriyyah](https://www.dar-alifta.org/ar/fatwa/details/13433/) quotes, for 48 to 66
   degrees, working out Isha and Fajr by proportion from latitude 45, which is not what this library does.
 - **Real times are never replaced.** When the sun rises and sets, its sunrise, Dhuhr and sunset are
   kept, and Asr when there is one.
 - **`fajr`, `asr` and `isha` can be `null`.** When a time cannot be worked out, or comes out of order
   (Fajr not before sunrise, Asr not between Dhuhr and Maghrib, Isha not after Maghrib), it is `null`.
-  When Isha would be at or after the next Fajr, that Isha and that Fajr are both `null`. This happens
+  When Isha would be at or after the next Fajr, that Isha is `null` and the Fajr stays. This happens
   with a fixed Isha interval, such as `UmmAlQura`, in very short summer nights. Show it as not worked
   out, and ask your local mosque.
 - **Check `estimated`.** It names each time that is an estimate, and the rule used. It is empty when
@@ -165,7 +165,12 @@ console.log(tromso.estimated.fajr); // 'latitude-45'
   day. There is no built-in adjustment setting.
 - **Fasting suggestions** leave out 1 Shawwal and 10 to 13 Dhul Hijjah, going by the Hijri date you
   pass in. If the calculated date is a day off from your local one, so is that. There are no Monday or
-  Thursday suggestions. Check the day against your local calendar.
+  Thursday suggestions. Check the day against your local calendar. The library does not cover the case
+  of a pilgrim who has no sacrifice to offer and the days of Tashreeq: ask a scholar.
+- **Dates in the event list are calendar labels**, not a recommendation. Whether to mark the Mawlid,
+  27 Rajab and mid-Sha'ban is disputed among scholars.
+- **Not yet reviewed by a scholar:** the latitude 45 rule, an Isha that would pass the next Fajr, and
+  the margins used for the makruh periods and Duha.
 - **`MoonsightingCommittee`** applies its one-seventh step from 55 degrees north only, as adhan-js
   does. South of the equator it does not.
 - **Imsak** is an optional caution margin, off unless you pass an offset. The fast is counted from
