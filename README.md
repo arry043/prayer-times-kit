@@ -6,7 +6,8 @@ Islamic prayer times, Qibla direction and Hijri date helpers in TypeScript. No r
 > may use other angles, minute offsets, rounding or a printed timetable, and its times come before
 > this library's.
 
-**Read [Known faults](#known-faults) before using this in an app.** Some of them give wrong results.
+**Read [High latitudes](#high-latitudes) and [Limits](#limits) before using this in an app.** Some
+times are estimates, and the result says which.
 
 ## What it does
 
@@ -39,9 +40,8 @@ npm install /path/to/deen-prayer-1.0.0.tgz
 ```ts
 import { calculatePrayerTimes, toHijri, qiblaDirection } from 'deen-prayer';
 
-// Pass local noon. See "Known faults" for why.
+// Only the calendar day of the date counts, not the time of day.
 const today = new Date();
-today.setHours(12, 0, 0, 0);
 
 const times = calculatePrayerTimes(
   { latitude: 21.4225, longitude: 39.8262, elevation: 277 },
@@ -85,7 +85,7 @@ With CommonJS, use `const { calculatePrayerTimes } = require('deen-prayer');`.
 | `Singapore` | Singapore | 20° | 18° | Dhuhr +1, rounds up | adhan-js |
 | `Tehran` | Iran | 17.7° | 14° | Maghrib at 4.5° | adhan-js |
 | `Turkey` | Turkey | 18° | 17° | Sunrise -7, Dhuhr +5, Asr +4, Maghrib +7 | adhan-js (it calls this an approximation of Diyanet) |
-| `JAKIM` | Malaysia | 20° **(out of date)** | 18° | Dhuhr +1 (unverified) | AlAdhan list. See the note below |
+| `JAKIM` | Malaysia | 18° | 18° | Dhuhr +1 (unverified) | Fajr: Mufti of Selangor, see the note below. Isha: AlAdhan list |
 | `Kementerian` | Indonesia | 20° | 18° | Dhuhr +1 (unverified) | AlAdhan list |
 | `UOIF` | France | 12° | 12° | none | AlAdhan list |
 | `France15` | France | 15° | 15° | none | Unverified |
@@ -101,11 +101,10 @@ With CommonJS, use `const { calculatePrayerTimes } = require('deen-prayer');`.
 | `ShiaIthnaAshari` | Shia Ithna-Ashari (Qum) | 16° | 14° | Maghrib at 4° | AlAdhan list |
 | `Custom` | Your own | yours | yours | none | n/a |
 
-**Malaysia.** `JAKIM` still uses Fajr 20°. The
+**Malaysia.** `JAKIM` uses Fajr 18°. The
 [Mufti of Selangor](https://www.muftiselangor.gov.my/2025/07/03/15-taudhih-al-falak-fajar-sadiq-dalam-menentukan-permulaan-waktu-solat-subuh/)
-writes that the angle changed from 20° to 18° in 2019. So this preset gives a Fajr that is too early.
-Until it is corrected, use `method: 'Custom', fajrAngle: 18, ishaAngle: 18`. Other states, and the
-official minute adjustments, have not been checked.
+writes that the angle changed from 20° to 18° in 2019. AlAdhan's list still shows 20°. Other states,
+and the official minute adjustments, have not been checked.
 
 ## Options
 
@@ -113,33 +112,48 @@ official minute adjustments, have not been checked.
 
 - `method`: default `'MuslimWorldLeague'`
 - `madhab`: `'shafi'` (default) or `'hanafi'`, affects Asr
-- `highLatitudeRule`: `'middle-of-the-night'` (default), `'seventh-of-the-night'` or `'twilight-angle'`
+- `highLatitudeRule`: `'middle-of-the-night'`, `'seventh-of-the-night'` or `'twilight-angle'`. The
+  default depends on the latitude, see [High latitudes](#high-latitudes)
 - `adjustments`: minutes per prayer, for example `{ fajr: 2 }`
 - `rounding`: `'nearest'` (default), `'up'` or `'none'`
 - `fajrAngle`, `ishaAngle`, `ishaInterval`: only with `'Custom'`
 
-## Known faults
+## High latitudes
 
-Found on 26 December 2026. They are not fixed yet.
+Far from the equator, twilight may never end in summer, and inside the polar circles the sun may not
+rise or set. These are calculation conventions, not a ruling. Ask your local mosque what it follows.
 
-| Fault | What happens | For now |
-|---|---|---|
-| Arctic places | Tromsø, 2026, `MuslimWorldLeague`: 117 days with an invalid `Date` and 23 days with times out of order | Do not use it above the Arctic Circle |
-| Clock changes | If you pass local midnight on the night clocks go back, Isha can come out hours early (London, 25 October 2026) | Pass local noon |
-| `toGregorian()` | Returns dates in the year 772 for current Hijri years | Do not use it |
-| `getRecommendedFastingDays()` | Lists 13 Dhul Hijjah, one of the days of Tashriq, on which fasting is not allowed | Remove 11, 12 and 13 Dhul Hijjah yourself |
-| `JAKIM` | Fajr uses 20° where Selangor uses 18° | See the note above |
+- **Night rule.** More than 48 degrees from the equator, north or south, the default is
+  `'seventh-of-the-night'`; otherwise `'middle-of-the-night'`.
+- **Latitude 45.** More than 45 degrees from the equator, when the day cannot be worked out at the
+  place (no sunrise or sunset, a missing time, or times out of order), the **whole day** is that of
+  latitude 45 on the same longitude and hemisphere. The reference latitude is attributed to the Muslim
+  World League Fiqh Council; this project has not checked that decision's text.
+- **This can replace a real sunrise and sunset.** Next to the polar night the sun may rise for a short
+  while but give no Asr. The whole day is then taken from latitude 45 (Tromsø in 2026: 20 such days
+  with `MuslimWorldLeague`), and its times can be hours away from the sunrise and sunset you can see.
+  Expect a jump between such a day and its neighbours.
+- **Check `estimated`.** It names each time that is an estimate, and the rule used. It is empty when
+  every time comes from the sun at that place. Show it to your users.
+
+```ts
+const tromso = calculatePrayerTimes({ latitude: 69.6492, longitude: 18.9553 }, new Date(2026, 5, 21));
+console.log(tromso.estimated.fajr); // 'latitude-45'
+```
 
 ## Limits
 
-- **High latitudes.** Above about 48 degrees twilight may never end in summer. The default rule
-  (middle of the night) can then put Isha and Fajr very close together. Choose `highLatitudeRule`
-  yourself. Missing times come back as an invalid `Date`, so test with `isNaN(time.getTime())`.
 - **Time zones.** The library has no time-zone data. It reads the calendar day from the device's own
   clock and returns instants. For a place far from the device's zone, check that the day is the one you meant.
 - **Night portions** from `calculateSunnahTimes` run from sunset to the next **sunrise**. adhan-js
   counts to the next Fajr.
-- **Hijri dates** are calculated. A month that starts by moon sighting can differ by a day.
+- **Hijri dates** are calculated. A month that starts by moon sighting can differ by a day. There is
+  no built-in adjustment setting.
+- **Fasting suggestions** leave out 1 Shawwal and 10 to 13 Dhul Hijjah, going by the Hijri date you
+  pass in. If the calculated date is a day off from your local one, so is that. There are no Monday or
+  Thursday suggestions. Check the day against your local calendar.
+- **`MoonsightingCommittee`** applies its one-seventh step from 55 degrees north only, as adhan-js
+  does. South of the equator it does not.
 - **Event list, Imsak (10 minutes before Fajr), Makruh and Duha minute margins** are common
   conventions with no authority cited here.
 - No accuracy figure is claimed against official timetables. None has been measured.
@@ -169,4 +183,4 @@ Report security problems privately: [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-MIT. Made for [deen.in](https://deen.in).
+MIT. Made for [deen.in](https://deenin.app).
