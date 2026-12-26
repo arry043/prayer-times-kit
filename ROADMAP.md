@@ -5,7 +5,7 @@ for everything that comes out of the prayer-times / Qibla / Hijri family of
 problems. The goal isn't "more features" — it's **fewer things you have to
 re-derive yourself**.
 
-Priorities are based on what real apps need. If you're using `deen-prayer` and hitting a
+Priorities are based on what real apps need. If you're using `prayer-times-kit` and hitting a
 gap, open an issue — that's how this list gets reordered.
 
 ---
@@ -25,7 +25,7 @@ gap, open an issue — that's how this list gets reordered.
 
 ## Short-term — high-leverage gaps
 
-### 1. Magnetic declination submodule (`deen-prayer/declination`)
+### 1. Magnetic declination submodule (`prayer-times-kit/declination`)
 
 The Qibla bearing returned by `qiblaDirection()` is in **true-north**
 degrees, but every mobile magnetometer reports **magnetic-north**. Without
@@ -38,7 +38,7 @@ submodule. Tree-shaken out for callers who only need server-side prayer
 times, opt-in for callers building a compass UI.
 
 ```ts
-import { wmm } from 'deen-prayer/declination';
+import { wmm } from 'prayer-times-kit/declination';
 
 const decl = wmm.declination({ latitude: 9.93, longitude: 76.27 });
 // → ~ -1.5° in Kerala
@@ -63,7 +63,7 @@ import {
   SAJDAH_POSITIONS,
   SURAH_META,
   JUZ_BOUNDARIES,
-} from 'deen-prayer/quran';
+} from 'prayer-times-kit/quran';
 ```
 
 **Status:** verified data already collated in adjacent projects; lift
@@ -76,7 +76,7 @@ Egyptian says 5:18 — which is right for me?" Currently devs call the
 library 27 times in a loop.
 
 ```ts
-import { compareMethods } from 'deen-prayer';
+import { compareMethods } from 'prayer-times-kit';
 
 const rows = compareMethods(date, coords, ['MWL', 'Egyptian', 'UmmAlQura']);
 // → [{ method: 'MWL', fajr: ..., dhuhr: ... }, ...]
@@ -87,7 +87,7 @@ const rows = compareMethods(date, coords, ['MWL', 'Egyptian', 'UmmAlQura']);
 ### 4. Next-prayer helper
 
 ```ts
-import { nextPrayer } from 'deen-prayer';
+import { nextPrayer } from 'prayer-times-kit';
 
 const { name, at, msUntil } = nextPrayer(now, coords, options);
 ```
@@ -141,7 +141,7 @@ sun-position widgets without pulling a 300 KB astronomy library.
 ### 9. Verified test-fixture package
 
 20+ cities with prayer times + Qibla bearings cross-checked against
-Aladhan, IslamicFinder, and adhan-js. Shipped as `deen-prayer/test-fixtures`.
+Aladhan, IslamicFinder, and adhan-js. Shipped as `prayer-times-kit/test-fixtures`.
 Each fixture records where its expected value came from.
 
 ### 10. Moon phase + illumination

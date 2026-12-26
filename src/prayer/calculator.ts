@@ -338,7 +338,7 @@ export interface CalculateOptions {
  *
  * @example
  * ```ts
- * import { calculatePrayerTimes } from 'deen-prayer';
+ * import { calculatePrayerTimes } from 'prayer-times-kit';
  *
  * const times = calculatePrayerTimes(
  *   { latitude: 21.4225, longitude: 39.8262 },

@@ -1,6 +1,7 @@
-# deen-prayer
+# Prayer Times Kit
 
-Islamic prayer times, Qibla direction and Hijri date helpers in TypeScript. No runtime dependencies.
+Islamic prayer times for JavaScript and TypeScript, with Qibla direction, Hijri calendar and fasting
+times. No runtime dependencies.
 
 > **Follow your local mosque first.** These are calculated times. A mosque or national authority
 > may use other angles, minute offsets, rounding or a printed timetable, and its times come before
@@ -23,22 +24,22 @@ times are estimates, and the result says which.
 The package is **not published on npm yet**. Build it from the source:
 
 ```bash
-git clone https://github.com/nxbeeeel/deen-prayer.git
-cd deen-prayer
+git clone https://github.com/nxbeeeel/prayer-times-kit.git
+cd prayer-times-kit
 npm ci
-npm pack                      # builds, then writes deen-prayer-1.0.0.tgz
+npm pack                      # builds, then writes prayer-times-kit-1.0.0.tgz
 ```
 
 Then, in your project:
 
 ```bash
-npm install /path/to/deen-prayer-1.0.0.tgz
+npm install /path/to/prayer-times-kit-1.0.0.tgz
 ```
 
 ## Quick start
 
 ```ts
-import { calculatePrayerTimes, toHijri, qiblaDirection } from 'deen-prayer';
+import { calculatePrayerTimes, toHijri, qiblaDirection } from 'prayer-times-kit';
 
 // Only the calendar day of the date counts, not the time of day.
 const today = new Date();
@@ -60,7 +61,7 @@ const bearing = qiblaDirection({ latitude: 40.7128, longitude: -74.006 });
 console.log(bearing.toFixed(1)); // about 58.5 (New York, from true north)
 ```
 
-With CommonJS, use `const { calculatePrayerTimes } = require('deen-prayer');`.
+With CommonJS, use `const { calculatePrayerTimes } = require('prayer-times-kit');`.
 
 ## Calculation methods
 

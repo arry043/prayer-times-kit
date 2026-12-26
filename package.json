@@ -1,7 +1,7 @@
 {
-  "name": "deen-prayer",
+  "name": "prayer-times-kit",
   "version": "1.0.0",
-  "description": "Islamic prayer times, Qibla direction and Hijri date helpers in TypeScript, with no runtime dependencies.",
+  "description": "Islamic prayer times for JavaScript and TypeScript, with Qibla direction, Hijri calendar and fasting times.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -24,19 +24,19 @@
   "keywords": [
     "prayer-times", "salah", "namaz", "islamic", "muslim",
     "adhan", "fajr", "dhuhr", "asr", "maghrib", "isha",
-    "qibla", "hijri", "quran", "makkah", "ramadan",
+    "qibla", "hijri", "fasting", "makkah", "ramadan", "typescript",
     "sunrise", "sunset", "astronomical", "solar"
   ],
   "author": "deen.in",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nxbeeeel/deen-prayer.git"
+    "url": "git+https://github.com/nxbeeeel/prayer-times-kit.git"
   },
   "bugs": {
-    "url": "https://github.com/nxbeeeel/deen-prayer/issues"
+    "url": "https://github.com/nxbeeeel/prayer-times-kit/issues"
   },
-  "homepage": "https://github.com/nxbeeeel/deen-prayer#readme",
+  "homepage": "https://github.com/nxbeeeel/prayer-times-kit#readme",
   "devDependencies": {
     "typescript": "^5.9.0",
     "@types/jest": "^30.0.0",
