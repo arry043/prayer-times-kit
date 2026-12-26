@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Calculation Methods — 22+ international Islamic authorities
+// Calculation Methods — 27 presets, plus Custom
 //
 // Each method defines Fajr angle, Isha angle/interval, and per-prayer
 // minute adjustments specific to that authority.

@@ -2,13 +2,28 @@
 
 ## Unreleased
 
-**Calculated times have changed.**
+**Calculated times and types have changed.**
 
 ### Changed
+- `fajr`, `asr` and `isha` are `Date | null`, and so is `timeForPrayer`. null means the time cannot be
+  worked out here, or would be out of order. When Isha would reach the next Fajr, both are null.
+- Latitude 45 is used only where the sun does not rise or set. Real sunrise, Dhuhr and sunset are no
+  longer replaced because another time was missing.
+- `nextPrayer` never returns sunrise. Night portions end at the next Fajr, not sunrise.
+- `calculateFastingTimes` gives `fajr`, `iftar` and the estimate marks. `imsak` is null unless an
+  offset is passed. `fastingDuration` counts from Fajr and can be null.
+- `hijriMonthDays` follows the calendar `toGregorian` uses, and throws a `RangeError` for a month
+  that does not exist.
+- `getRecommendedFastingDays` gives nothing in Ramadan, no 11 Muharram, and one note for Sha'ban
+  with `day: null` in place of days 1 to 15.
+- Event names and descriptions are calendar labels, without promises or recommendations. "Ashura Eve",
+  "First night of Rajab", "Laylat al-Bara'ah" and "Laylat al-Qadr (likely)" are renamed.
+- `isMakruhTime` also returns `'afterFajr'` and `'afterAsr'`; those two periods can be null.
+- Elevation is documented as height above the surrounding horizon, not above sea level.
 - More than 48 degrees from the equator the default night rule is now one seventh of the night,
   north and south (before: middle of the night everywhere).
-- Where a day cannot be worked out above 45 degrees, the whole day is taken from latitude 45 on the
-  same longitude. No invalid `Date` is returned there any more.
+- Where the sun does not rise or set, the whole day is taken from latitude 45 on the same longitude.
+  No invalid `Date` is returned.
 - The result has a new field, `estimated`, naming each estimated time and the rule used.
 - `JAKIM` Fajr angle is 18° (was 20°), per the Mufti of Selangor.
 - `toGregorian` throws a `RangeError` for a Hijri day that does not exist.

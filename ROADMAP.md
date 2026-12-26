@@ -5,8 +5,7 @@ for everything that comes out of the prayer-times / Qibla / Hijri family of
 problems. The goal isn't "more features" — it's **fewer things you have to
 re-derive yourself**.
 
-Priorities are based on what real apps actually need vs. what existing
-libraries leave on the floor. If you're using `deen-prayer` and hitting a
+Priorities are based on what real apps need. If you're using `deen-prayer` and hitting a
 gap, open an issue — that's how this list gets reordered.
 
 ---
@@ -104,7 +103,7 @@ Used by every home-screen / widget UI. Currently every dev rewrites it.
 ### 5. Multiple Hijri variants
 
 Saudi Umm al-Qura, India / Pakistan moon-sighting, pure-tabular Hijri can
-differ by ±1 day. Most libraries ship one and pick a side. Better:
+differ by ±1 day. An option to choose between them:
 
 ```ts
 toHijri(date, { variant: 'umm-al-qura' | 'tabular' | 'india-pakistan' });
@@ -143,9 +142,7 @@ sun-position widgets without pulling a 300 KB astronomy library.
 
 20+ cities with prayer times + Qibla bearings cross-checked against
 Aladhan, IslamicFinder, and adhan-js. Shipped as `deen-prayer/test-fixtures`.
-Other libraries don't compete on features any more — they compete on
-"whose numbers do you trust." A verified fixture set with provenance makes
-this library the reference.
+Each fixture records where its expected value came from.
 
 ### 10. Moon phase + illumination
 
@@ -165,8 +162,7 @@ and when to surface a "wave your phone in a figure-eight" hint.
 - Adhan audio files / reciter URLs (app concern, not library concern)
 - Masjid registries / location databases (geographic data ages badly)
 - Push-notification scheduling (platform-specific, belongs in apps)
-- A 28th prayer-time calculation method. The 27 already cover 99.9% of
-  users; the long tail is region-political, not technical.
+- A new prayer-time calculation method without an official source.
 
 ---
 

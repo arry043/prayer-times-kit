@@ -1,8 +1,7 @@
 // ---------------------------------------------------------------------------
-// deen-prayer — The most comprehensive Islamic prayer time library
+// deen-prayer — Islamic prayer times, Qibla direction and Hijri dates
 //
-// Zero dependencies. TypeScript-first. 22+ calculation methods.
-// Elevation correction. Hijri calendar. Qibla. And much more.
+// Zero runtime dependencies. TypeScript. 27 method presets.
 //
 // https://github.com/nxbeeeel/deen-prayer
 // ---------------------------------------------------------------------------

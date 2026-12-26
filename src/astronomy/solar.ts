@@ -1,9 +1,6 @@
 // ---------------------------------------------------------------------------
 // Solar Position Calculations
 // Reference: Jean Meeus, "Astronomical Algorithms", 2nd ed.
-//
-// These equations provide arc-second level accuracy for solar position,
-// which translates to sub-second timing accuracy for prayer times.
 // ---------------------------------------------------------------------------
 
 import { degreesToRadians, radiansToDegrees, normalizeAngle, normalizeToScale, quadrantShiftAngle } from './math';

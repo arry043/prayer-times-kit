@@ -16,7 +16,7 @@ times are estimates, and the result says which.
 - Hijri date (Umm al-Qura through `Intl`, with an arithmetic fallback) and a list of Islamic dates
 - Qibla bearing and distance to the Kaaba
 - Compass helpers: magnetic and true heading, field-strength check, tilt compensation
-- Makruh, Duha, night portions, Imsak and Iftar, Friday label, formatting
+- Makruh, Duha, night portions, fasting times, Friday label, formatting
 
 ## Install
 
@@ -44,12 +44,12 @@ import { calculatePrayerTimes, toHijri, qiblaDirection } from 'deen-prayer';
 const today = new Date();
 
 const times = calculatePrayerTimes(
-  { latitude: 21.4225, longitude: 39.8262, elevation: 277 },
+  { latitude: 21.4225, longitude: 39.8262 },
   today,
   { method: 'UmmAlQura' },
 );
 
-console.log(times.fajr);        // Date
+console.log(times.fajr);        // Date, or null if it cannot be worked out here
 console.log(times.dhuhr);       // Date
 console.log(times.nextPrayer()); // for example 'asr'
 
@@ -103,7 +103,8 @@ With CommonJS, use `const { calculatePrayerTimes } = require('deen-prayer');`.
 
 **Malaysia.** `JAKIM` uses Fajr 18°. The
 [Mufti of Selangor](https://www.muftiselangor.gov.my/2025/07/03/15-taudhih-al-falak-fajar-sadiq-dalam-menentukan-permulaan-waktu-solat-subuh/)
-writes that the angle changed from 20° to 18° in 2019. AlAdhan's list still shows 20°. Other states,
+writes that the angle changed from 20° to 18° in 2019. The royal approval the page reports is
+Selangor's. AlAdhan's list still shows 20°. Other states,
 and the official minute adjustments, have not been checked.
 
 ## Options
@@ -125,16 +126,20 @@ rise or set. These are calculation conventions, not a ruling. Ask your local mos
 
 - **Night rule.** More than 48 degrees from the equator, north or south, the default is
   `'seventh-of-the-night'`; otherwise `'middle-of-the-night'`.
-- **Latitude 45.** More than 45 degrees from the equator, when the day cannot be worked out at the
-  place (no sunrise or sunset, a missing time, or times out of order), the **whole day** is that of
-  latitude 45 on the same longitude and hemisphere. The reference latitude is attributed to the Muslim
-  World League Fiqh Council; this project has not checked that decision's text.
-- **This can replace a real sunrise and sunset.** Next to the polar night the sun may rise for a short
-  while but give no Asr. The whole day is then taken from latitude 45 (Tromsø in 2026: 20 such days
-  with `MuslimWorldLeague`), and its times can be hours away from the sunrise and sunset you can see.
-  Expect a jump between such a day and its neighbours.
+- **Latitude 45.** Only when the sun does not rise or does not set at the place, the **whole day** is
+  that of latitude 45 on the same longitude and hemisphere. This is a choice of this library and of the
+  deen.in app, under scholarly review. It is not a council ruling.
+  [Dar al-Ifta al-Misriyyah](https://www.dar-alifta.org/ar/fatwa/details/13433/) quotes, for 48 to 66
+  degrees, working out Isha and Fajr by proportion from latitude 45, which is not what this library does.
+- **Real times are never replaced.** When the sun rises and sets, its sunrise, Dhuhr and sunset are
+  kept, and Asr when there is one.
+- **`fajr`, `asr` and `isha` can be `null`.** When a time cannot be worked out, or comes out of order
+  (Fajr not before sunrise, Asr not between Dhuhr and Maghrib, Isha not after Maghrib), it is `null`.
+  When Isha would be at or after the next Fajr, that Isha and that Fajr are both `null`. This happens
+  with a fixed Isha interval, such as `UmmAlQura`, in very short summer nights. Show it as not worked
+  out, and ask your local mosque.
 - **Check `estimated`.** It names each time that is an estimate, and the rule used. It is empty when
-  every time comes from the sun at that place. Show it to your users.
+  no time is an estimate. Show it to your users.
 
 ```ts
 const tromso = calculatePrayerTimes({ latitude: 69.6492, longitude: 18.9553 }, new Date(2026, 5, 21));
@@ -145,17 +150,29 @@ console.log(tromso.estimated.fajr); // 'latitude-45'
 
 - **Time zones.** The library has no time-zone data. It reads the calendar day from the device's own
   clock and returns instants. For a place far from the device's zone, check that the day is the one you meant.
-- **Night portions** from `calculateSunnahTimes` run from sunset to the next **sunrise**. adhan-js
-  counts to the next Fajr.
-- **Hijri dates** are calculated. A month that starts by moon sighting can differ by a day. There is
-  no built-in adjustment setting.
+- **Night portions** from `calculateSunnahTimes` run from sunset to the next **Fajr**. They are `null`
+  when that Fajr is. adhan-js starts from Maghrib, which is later than sunset for some methods.
+- **`nextPrayer()`** never returns sunrise and skips a `null` time. After the day's last prayer it
+  returns `'none'`: ask for the next day.
+- **`currentPrayer()`** looks at one day only. Between midnight and that day's Fajr it returns
+  `'none'`, although the previous day's Isha or Maghrib may still be running. It can return
+  `'sunrise'`, which is not a prayer, and it passes over a `null` time to the one before it.
+- **`UmmAlQura` does not switch to 120 minutes in Ramadan by itself.** Choose `UmmAlQuraRamadan` for
+  those nights.
+- **Islamic dates begin the evening before.** The night of 27 Ramadan starts at Maghrib on the
+  Gregorian day before the one listed. This holds for Laylat al-Qadr and every other date.
+- **Hijri dates** are calculated (Umm al-Qura). A month that starts by moon sighting can differ by a
+  day. There is no built-in adjustment setting.
 - **Fasting suggestions** leave out 1 Shawwal and 10 to 13 Dhul Hijjah, going by the Hijri date you
   pass in. If the calculated date is a day off from your local one, so is that. There are no Monday or
   Thursday suggestions. Check the day against your local calendar.
 - **`MoonsightingCommittee`** applies its one-seventh step from 55 degrees north only, as adhan-js
   does. South of the equator it does not.
-- **Event list, Imsak (10 minutes before Fajr), Makruh and Duha minute margins** are common
-  conventions with no authority cited here.
+- **Imsak** is an optional caution margin, off unless you pass an offset. The fast is counted from
+  Fajr: [eating is allowed until Fajr](https://hadeethenc.com/en/browse/hadith/3015).
+- **Makruh periods** after Fajr and after Asr are counted from the calculated time, not from when
+  you pray.
+- **Event list, Makruh and Duha minute margins** are common conventions with no authority cited here.
 - No accuracy figure is claimed against official timetables. None has been measured.
 
 ## Qibla compass
@@ -172,8 +189,16 @@ Use `classifyFieldMagnitude(magneticFieldMagnitude(mag))` to warn about nearby m
 
 ## Elevation
 
-Pass `elevation` in metres to move sunrise earlier and sunset later:
-`-2.076 × √(elevation) / 60` degrees added to the standard solar altitude. Many official timetables
+`elevation` is your height in metres **above the surrounding horizon, NOT above sea level**. A town on
+a high plateau sees a level horizon: leave it out. A tower or a mountain top that looks down on the
+land around it sees the sun earlier and later:
+
+```ts
+// An observer about 300 m above the plain below
+calculatePrayerTimes({ latitude: 25.2, longitude: 55.27, elevation: 300 }, new Date());
+```
+
+It adds `-2.076 × √(elevation) / 60` degrees to the standard solar altitude. Many official timetables
 do not do this.
 
 ## Contributing and security
