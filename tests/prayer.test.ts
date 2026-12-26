@@ -9,8 +9,12 @@
 // Tolerance: ±2 minutes (accounts for rounding and minor algorithmic diffs)
 // ---------------------------------------------------------------------------
 
-import { calculatePrayerTimes } from '../src/prayer/calculator';
-import type { Coordinates, CalculationMethodName } from '../src/types';
+import { calculatePrayerTimes as calculate } from '../src/prayer/calculator';
+import type { Coordinates, CalculationMethodName, PrayerTimesResult } from '../src/types';
+
+/** For places where every time exists. A null would fail the assertions below. */
+const calculatePrayerTimes = (...args: Parameters<typeof calculate>) =>
+  calculate(...args) as PrayerTimesResult & { fajr: Date; asr: Date; isha: Date };
 
 /** Assert two times are within N minutes of each other */
 function expectWithinMinutes(actual: Date, expected: Date, tolerance: number = 2, label: string = '') {
@@ -33,7 +37,7 @@ function utc(year: number, month: number, day: number, hour: number, minute: num
 // Verified against: ummalqura.org.sa / official timetable
 // ---------------------------------------------------------------------------
 describe('Makkah — UmmAlQura', () => {
-  const coords: Coordinates = { latitude: 21.4225, longitude: 39.8262, elevation: 277 };
+  const coords: Coordinates = { latitude: 21.4225, longitude: 39.8262 };
   const date = new Date(2024, 0, 15); // Jan 15, 2024
 
   const times = calculatePrayerTimes(coords, date, { method: 'UmmAlQura' });

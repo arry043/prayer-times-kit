@@ -9,7 +9,7 @@ import type { Coordinates } from '../types';
 /**
  * Calculate Sunnah times (middle of night, last third, tahajjud start).
  *
- * Night = sunset to tomorrow's fajr (or sunrise).
+ * Night = sunset to tomorrow's Fajr. If that Fajr is null, so are the results.
  * Middle of the night = sunset + (night duration / 2)
  * Last third = sunset + (night duration * 2/3)
  *
@@ -28,8 +28,12 @@ export function calculateSunnahTimes(
   const tomorrow = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12);
   const tomorrowTimes = calculatePrayerTimes(coords, tomorrow, options);
 
-  // Night duration: sunset to tomorrow's sunrise
-  const nightMs = tomorrowTimes.sunrise.getTime() - today.sunset.getTime();
+  if (!tomorrowTimes.fajr) {
+    return { middleOfTheNight: null, lastThirdOfTheNight: null, tahajjudStart: null };
+  }
+
+  // Night duration: sunset to tomorrow's Fajr
+  const nightMs = tomorrowTimes.fajr.getTime() - today.sunset.getTime();
 
   return {
     middleOfTheNight: new Date(today.sunset.getTime() + nightMs / 2),

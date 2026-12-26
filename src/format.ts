@@ -10,8 +10,8 @@ import type { HijriDate } from './types';
  * @param date     - The prayer time
  * @param use24Hour - Use 24-hour format (default: false = 12-hour with AM/PM)
  */
-export function formatPrayerTime(date: Date, use24Hour: boolean = false): string {
-  if (isNaN(date.getTime())) return '--:--';
+export function formatPrayerTime(date: Date | null, use24Hour: boolean = false): string {
+  if (!date || isNaN(date.getTime())) return '--:--';
 
   return date.toLocaleTimeString([], {
     hour: '2-digit',
@@ -27,7 +27,8 @@ export function formatPrayerTime(date: Date, use24Hour: boolean = false): string
  * @param fromTime   - Current time (default: now)
  * @returns Formatted string like "2h 15m" or "45m"
  */
-export function formatTimeUntil(targetTime: Date, fromTime: Date = new Date()): string {
+export function formatTimeUntil(targetTime: Date | null, fromTime: Date = new Date()): string {
+  if (!targetTime || isNaN(targetTime.getTime())) return '--:--';
   const diffMs = Math.max(0, targetTime.getTime() - fromTime.getTime());
   const totalSeconds = Math.floor(diffMs / 1000);
   const hours = Math.floor(totalSeconds / 3600);

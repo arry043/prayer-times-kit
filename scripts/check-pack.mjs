@@ -13,11 +13,11 @@ const run = (cmd, args, cwd = work) => execFileSync(cmd, args, { cwd, encoding: 
 
 const body = `
 const times = calculatePrayerTimes(
-  { latitude: 21.4225, longitude: 39.8262, elevation: 277 },
+  { latitude: 21.4225, longitude: 39.8262 },
   new Date(2026, 0, 15, 12),
   { method: 'UmmAlQura' },
 );
-if (Number.isNaN(times.fajr.getTime()) || !(times.fajr < times.dhuhr)) throw new Error('bad prayer times');
+if (!times.fajr || !(times.fajr < times.dhuhr)) throw new Error('bad prayer times');
 const hijri = toHijri(new Date(2026, 0, 15, 12));
 if (!hijri.monthName) throw new Error('no Hijri month');
 const bearing = qiblaDirection({ latitude: 40.7128, longitude: -74.006 });

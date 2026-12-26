@@ -25,10 +25,14 @@ const PLACES: Record<string, Coordinates> = {
 
 const METHODS: CalculationMethodName[] = listMethods().map((m) => m.name);
 const NAMES = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
-const iso = (d: Date) => (Number.isNaN(d.getTime()) ? 'Invalid' : d.toISOString().slice(0, 16));
+const iso = (d: Date | null) =>
+  d === null ? 'null' : Number.isNaN(d.getTime()) ? 'Invalid' : d.toISOString().slice(0, 16);
 const all = (t: PrayerTimesResult) => [...NAMES, 'sunset' as const].map((n) => `${n} ${iso(t[n])}`).join(', ');
 
-/** Problems in a run of consecutive days: invalid times, wrong order, Isha not before the next Fajr. */
+/**
+ * Problems in a run of consecutive days: invalid Dates, a blank sunrise, Dhuhr or
+ * sunset, wrong order among the times that exist, Isha not before the next Fajr.
+ */
 function problems(coords: Coordinates, method: CalculationMethodName, year: number): string[] {
   const found: string[] = [];
   let previous: PrayerTimesResult | undefined;
@@ -37,18 +41,21 @@ function problems(coords: Coordinates, method: CalculationMethodName, year: numb
     const t = calculatePrayerTimes(coords, date, { method });
     const label = `${date.getMonth() + 1}-${date.getDate()}`;
     for (const n of [...NAMES, 'sunset' as const]) {
-      if (Number.isNaN(t[n].getTime())) found.push(`${label} ${n} invalid`);
+      const time = t[n];
+      if (time && Number.isNaN(time.getTime())) found.push(`${label} ${n} invalid`);
+      if (!time && !['fajr', 'asr', 'isha'].includes(n)) found.push(`${label} ${n} blank`);
     }
-    for (let i = 1; i < NAMES.length; i++) {
-      if (!(t[NAMES[i - 1]].getTime() < t[NAMES[i]].getTime())) found.push(`${label} ${NAMES[i - 1]} >= ${NAMES[i]}`);
+    const present = NAMES.filter((n) => t[n]);
+    for (let i = 1; i < present.length; i++) {
+      if (!(t[present[i - 1]]! < t[present[i]]!)) found.push(`${label} ${present[i - 1]} >= ${present[i]}`);
     }
-    if (previous && !(previous.isha.getTime() < t.fajr.getTime())) found.push(`${label} last isha >= fajr`);
+    if (previous?.isha && t.fajr && !(previous.isha < t.fajr)) found.push(`${label} last isha >= fajr`);
     previous = t;
   }
   return found;
 }
 
-describe('every day of 2026: valid and in order', () => {
+describe('every day of 2026: no invalid Date, and the times that exist are in order', () => {
   for (const [place, coords] of Object.entries(PLACES)) {
     test(`${place}, all methods`, () => {
       const bad: string[] = [];
@@ -112,6 +119,7 @@ describe('only the calendar day matters', () => {
 
   test('night portions on the night the clocks change', () => {
     const night = (h: number) => calculateSunnahTimes(PLACES.London, new Date(2026, 9, 25, h));
+    expect(night(0).middleOfTheNight).not.toBeNull();
     expect(iso(night(0).middleOfTheNight)).toBe(iso(night(12).middleOfTheNight));
   });
 });
@@ -153,7 +161,7 @@ describe('no fast is suggested on an Eid or a day of Tashreeq', () => {
       for (let i = 0; i < 365 * 3; i++) {
         const hijri = toHijri(new Date(2025, 0, 1 + i + adjust, 12));
         for (const { day, reason } of getRecommendedFastingDays(hijri)) {
-          if (forbidden(hijri.month, day)) bad.add(`${hijri.month}/${day} ${reason}`);
+          if (day !== null && forbidden(hijri.month, day)) bad.add(`${hijri.month}/${day} ${reason}`);
         }
       }
     }

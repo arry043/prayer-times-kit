@@ -1,42 +1,45 @@
 // ---------------------------------------------------------------------------
-// Fasting Times (Imsak & Iftar)
+// Fasting Times (Fajr & Iftar)
 //
-// Imsak: precautionary time to stop eating before Fajr
-//        Typically 10-15 minutes before Fajr adhan
+// The fast is counted from Fajr: eating is allowed until Fajr
+// (https://hadeethenc.com/en/browse/hadith/3015).
+//
+// Imsak is an optional caution margin before Fajr. It is off unless asked for.
 //
 // Iftar: time to break fast = Maghrib time
-//
-// Reference: Most Islamic authorities recommend stopping eating
-// 10 minutes before Fajr as a precaution (ihtiyat).
 // ---------------------------------------------------------------------------
 
 import type { PrayerTimesResult, FastingTimes } from '../types';
 
-/** Default Imsak offset: minutes before Fajr */
-const DEFAULT_IMSAK_OFFSET = 10;
-
 /**
- * Calculate fasting times (Imsak and Iftar).
+ * Calculate fasting times.
  *
  * @param prayerTimes   - Prayer times for the day
- * @param imsakOffset   - Minutes before Fajr for Imsak (default 10)
- * @returns FastingTimes with imsak and iftar
+ * @param imsakOffset   - Optional caution margin in minutes before Fajr. Without it, imsak is null.
+ * @returns FastingTimes with fajr, imsak, iftar and the estimate marks
  */
 export function calculateFastingTimes(
   prayerTimes: PrayerTimesResult,
-  imsakOffset: number = DEFAULT_IMSAK_OFFSET
+  imsakOffset?: number
 ): FastingTimes {
+  const { fajr, maghrib, estimated } = prayerTimes;
   return {
-    imsak: new Date(prayerTimes.fajr.getTime() - imsakOffset * 60000),
-    iftar: prayerTimes.maghrib,
+    fajr,
+    imsak: fajr && imsakOffset !== undefined ? new Date(fajr.getTime() - imsakOffset * 60000) : null,
+    iftar: maghrib,
+    estimated: {
+      ...(estimated.fajr && { fajr: estimated.fajr }),
+      ...(estimated.maghrib && { iftar: estimated.maghrib }),
+    },
   };
 }
 
 /**
- * Get fasting duration for the day in hours and minutes.
+ * Get fasting duration for the day, from Fajr to Iftar, or null if Fajr is null.
  */
-export function fastingDuration(fastingTimes: FastingTimes): { hours: number; minutes: number; totalMinutes: number } {
-  const totalMs = fastingTimes.iftar.getTime() - fastingTimes.imsak.getTime();
+export function fastingDuration(fastingTimes: FastingTimes): { hours: number; minutes: number; totalMinutes: number } | null {
+  if (!fastingTimes.fajr) return null;
+  const totalMs = fastingTimes.iftar.getTime() - fastingTimes.fajr.getTime();
   const totalMinutes = Math.floor(totalMs / 60000);
   return {
     hours: Math.floor(totalMinutes / 60),
