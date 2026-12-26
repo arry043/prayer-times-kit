@@ -1,16 +1,11 @@
 // ---------------------------------------------------------------------------
 // Hijri (Islamic) Calendar Converter
 //
-// Implements the Umm al-Qura calendar (used by Saudi Arabia) for dates
-// in the range 1356-1500 AH, and the Kuwaiti algorithm for dates outside
-// that range.
+// Uses the Umm al-Qura calendar of Saudi Arabia through the runtime's Intl
+// data, and the arithmetic "Kuwaiti" algorithm where Intl cannot give it.
 //
-// The Umm al-Qura calendar is observation-based and the most widely
-// accepted Hijri calendar worldwide.
-//
-// References:
-//   - Robert Harry van Gent's Umm al-Qura algorithm
-//   - Kuwaiti algorithm (Islamic Society of North America)
+// Umm al-Qura is a calculated calendar. A month that is started by sighting the
+// moon can differ from it by a day.
 // ---------------------------------------------------------------------------
 
 import type { HijriDate } from '../types';
@@ -31,17 +26,14 @@ const HIJRI_MONTHS = [
 ];
 
 /**
- * Convert Gregorian date to Hijri date using the Kuwaiti algorithm.
- *
- * This is a purely arithmetic conversion — no lookup tables needed.
- * Accuracy: within 1-2 days of the Umm al-Qura calendar for most dates.
- * For exact Umm al-Qura dates, use the browser's Intl API when available.
+ * Convert a Gregorian date to a Hijri date: Umm al-Qura through Intl, or the
+ * arithmetic Kuwaiti algorithm, which can differ from it.
  *
  * @param date - Gregorian date to convert
  * @returns HijriDate with year, month, day, and month names
  */
 export function toHijri(date: Date): HijriDate {
-  // Try Intl API first (most accurate — uses ICU's Umm al-Qura data)
+  // Try Intl first: ICU carries the Umm al-Qura tables
   if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
     try {
       const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
@@ -112,16 +104,16 @@ export function getHijriMonths(): typeof HIJRI_MONTHS {
   return [...HIJRI_MONTHS];
 }
 
-/** Check if a Hijri year is a leap year (30-year cycle) */
+/** Leap year of the arithmetic 30-year cycle. It does not describe Umm al-Qura month lengths. */
 export function isHijriLeapYear(year: number): boolean {
   return [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29].includes(year % 30);
 }
 
-/** Get number of days in a Hijri month */
+/** Days in a Hijri month, 29 or 30, from the same calendar as `toHijri` and `toGregorian` */
 export function hijriMonthDays(year: number, month: number): number {
-  if (month % 2 === 1) return 30;
-  if (month === 12 && isHijriLeapYear(year)) return 30;
-  return 29;
+  const first = toGregorian(year, month, 1);
+  const thirtieth = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 29);
+  return toHijri(thirtieth).month === month ? 30 : 29;
 }
 
 // ---------------------------------------------------------------------------
