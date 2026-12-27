@@ -13,6 +13,8 @@
 <p align="center">
   <a href="https://github.com/nxbeeeel/prayer-times-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nxbeeeel/prayer-times-kit/ci.yml?branch=master&label=tests&style=flat-square&labelColor=383733&color=73665B" alt="Test status on master"></a>
   <a href="https://www.npmjs.com/package/prayer-times-kit"><img src="https://img.shields.io/npm/v/prayer-times-kit?style=flat-square&labelColor=383733&color=73665B" alt="Version on npm"></a>
+  <a href="https://www.npmjs.com/package/prayer-times-kit"><img src="https://img.shields.io/npm/types/prayer-times-kit?style=flat-square&labelColor=383733&color=73665B" alt="TypeScript types included"></a>
+  <a href="package.json"><img src="https://img.shields.io/node/v/prayer-times-kit?style=flat-square&labelColor=383733&color=73665B" alt="Node version needed"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-73665B?style=flat-square&labelColor=383733" alt="MIT licence"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/runtime_dependencies-0-73665B?style=flat-square&labelColor=383733" alt="No runtime dependencies"></a>
 </p>
