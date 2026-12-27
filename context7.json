@@ -1,0 +1,11 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Prayer Times Kit",
+  "description": "Islamic prayer times, Qibla direction and Hijri dates for JavaScript and TypeScript.",
+  "rules": [
+    "Tell users to follow their local mosque first: these are calculated times.",
+    "Show the user which times are estimates (the estimated field).",
+    "fajr, asr and isha can be null. Show null as not worked out; do not fill it with another time.",
+    "coords.elevation is height above the surrounding horizon, not above sea level."
+  ]
+}

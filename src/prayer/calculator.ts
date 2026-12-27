@@ -78,7 +78,7 @@ function roundMinute(date: Date, rounding: Rounding): Date {
 // High latitudes
 // ---------------------------------------------------------------------------
 
-// These are the rules of the deen.in app, brought over with their reasons.
+// The high latitude rules, with their reasons.
 //
 // Above 48 degrees, astronomical twilight can last all night in summer. With the
 // middle-of-the-night cap, Isha and Fajr then land on the same instant, so one
@@ -88,8 +88,8 @@ const SEVENTH_OF_THE_NIGHT_ABOVE = 48;
 
 // Only where the sun does not rise or set at the place, the whole day is taken
 // from the same longitude at 45 degrees in the same hemisphere, on the same
-// date, with the same method. This is a choice of this library and of the
-// deen.in app, not yet reviewed by a scholar. It is not a council ruling.
+// date, with the same method. This is a choice made for this library, not yet
+// reviewed by a scholar. It is not a council ruling.
 //
 // Everywhere else the sun's own times are kept. A Fajr, Asr or Isha that cannot
 // be worked out, or comes out of order, is null. No other time is borrowed.
@@ -234,7 +234,7 @@ interface CheckedDay {
 /**
  * The place's own day, or latitude 45 where the sun does not rise or set there.
  * Fajr, Asr and Isha are null when they cannot be worked out or are out of
- * order. These are the deen.in app's checks.
+ * order.
  */
 function checkedDay(
   coords: Coordinates,

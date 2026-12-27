@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.webp">
-    <img src="docs/assets/banner-light.webp" width="1280" alt="Prayer Times Kit: prayer times, Qibla and Hijri dates for JavaScript and TypeScript. Made for deen.in. Makkah, 21 December 2026. Calculated, Umm al-Qura method: Fajr 05:32, Dhuhr 12:19, Asr 15:23, Maghrib 17:44, Isha 19:14.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nxbeeeel/prayer-times-kit/master/docs/assets/banner-dark.webp">
+    <img src="https://raw.githubusercontent.com/nxbeeeel/prayer-times-kit/master/docs/assets/banner-light.webp" width="1280" alt="Prayer Times Kit: prayer times, Qibla and Hijri dates for JavaScript and TypeScript. Makkah, 21 December 2026. Calculated, Umm al-Qura method: Fajr 05:32, Dhuhr 12:19, Asr 15:23, Maghrib 17:44, Isha 19:14.">
   </picture>
 </p>
 
 <p align="center">
   Islamic prayer times for JavaScript and TypeScript, with Qibla direction, Hijri calendar and fasting
-  times. No runtime dependencies. Made for <a href="https://deenin.app">deen.in</a>.
+  times. No runtime dependencies. By <a href="https://deenin.app">deen․in</a>.
 </p>
 
 <p align="center">
@@ -51,8 +51,8 @@ time is an estimate, `estimated` names it and the rule used.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/day-dark.webp">
-    <img src="docs/assets/day-light.webp" width="1280" alt="One day in London, 21 June 2026, method MuslimWorldLeague: fajr 03:40 (estimate), sunrise 04:43, dhuhr 13:03, asr 17:25, sunset and maghrib 21:22, isha 22:25 (estimate). Fajr and isha use the rule seventh-of-the-night.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nxbeeeel/prayer-times-kit/master/docs/assets/day-dark.webp">
+    <img src="https://raw.githubusercontent.com/nxbeeeel/prayer-times-kit/master/docs/assets/day-light.webp" width="1280" alt="One day in London, 21 June 2026, method MuslimWorldLeague: fajr 03:40 (estimate), sunrise 04:43, dhuhr 13:03, asr 17:25, sunset and maghrib 21:22, isha 22:25 (estimate). Fajr and isha use the rule seventh-of-the-night.">
   </picture>
 </p>
 
@@ -86,19 +86,10 @@ A phone compass reads magnetic north. [Correct it to true north](docs/compass.md
 
 ## Install
 
-The package is **not published on npm yet**. Build it from the source, with Node 20 or newer:
+Node 20 or newer.
 
 ```bash
-git clone https://github.com/nxbeeeel/prayer-times-kit.git
-cd prayer-times-kit
-npm ci
-npm pack                      # builds, then writes prayer-times-kit-1.0.0.tgz
-```
-
-Then, in your project:
-
-```bash
-npm install /path/to/prayer-times-kit-1.0.0.tgz
+npm install prayer-times-kit
 ```
 
 With CommonJS, use `const { calculatePrayerTimes } = require('prayer-times-kit');`.
@@ -107,7 +98,7 @@ With CommonJS, use `const { calculatePrayerTimes } = require('prayer-times-kit')
 
 "Source" says where the values can be read. It is not a claim that the authority has confirmed them.
 
-- **adhan-js**: same values as [adhan-js](https://github.com/batoulapps/adhan-js/blob/master/METHODS.md) 4.4.3, minute offsets included.
+- **adhan-js**: same values as [adhan-js](https://github.com/batoulapps/adhan-js/blob/master/METHODS.md) 4.4.6, minute offsets included.
 - **AlAdhan list**: Fajr and Isha match [AlAdhan's method list](https://api.aladhan.com/v1/methods), read 26 December 2026. It is a third party, not the authority.
 - **Unverified**: no source found for this preset. Check it with the authority before relying on it.
 
@@ -181,8 +172,8 @@ rise or set. These are calculation conventions, not a ruling. Ask your local mos
 - **Night rule.** More than 48 degrees from the equator, north or south, the default is
   `'seventh-of-the-night'`; otherwise `'middle-of-the-night'`.
 - **Latitude 45.** Only when the sun does not rise or does not set at the place, the **whole day** is
-  that of latitude 45 on the same longitude and hemisphere. This is a choice of this library and of the
-  deen.in app, not yet reviewed by a scholar. It is not a council ruling.
+  that of latitude 45 on the same longitude and hemisphere. This is a choice made for this library,
+  not yet reviewed by a scholar. It is not a council ruling.
   [Dar al-Ifta al-Misriyyah](https://www.dar-alifta.org/ar/fatwa/details/13433/) quotes, for 48 to 66
   degrees, working out Isha and Fajr by proportion from latitude 45, which is not what this library does.
 - **Real times are never replaced.** When the sun rises and sets, its sunrise, Dhuhr and sunset are
@@ -248,7 +239,7 @@ Report security problems privately: [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-[MIT](LICENSE). Made for [deen.in](https://deenin.app).
+[MIT](LICENSE). By [deen․in](https://deenin.app).
 
 The sun calculations are based on [adhan-js](https://github.com/batoulapps/adhan-js) by Batoul Apps
 (MIT). Its notice is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
