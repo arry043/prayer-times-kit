@@ -40,7 +40,7 @@
 
 ### Documentation
 - README: 27 method presets with a source or "unverified" for each, limits, and
-  install steps from source. Unproven comparisons and accuracy figures removed.
+  install steps. Unproven comparisons and accuracy figures removed.
 
 ### Added
 - Credit and licence notice for adhan-js, on which the sun calculations are based.
