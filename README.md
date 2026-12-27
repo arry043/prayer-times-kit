@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nxbeeeel/prayer-times-kit/master/docs/assets/banner-dark.webp">
-    <img src="https://raw.githubusercontent.com/nxbeeeel/prayer-times-kit/master/docs/assets/banner-light.webp" width="1280" alt="Prayer Times Kit: prayer times, Qibla and Hijri dates for JavaScript and TypeScript. Makkah, 21 December 2026. Calculated, Umm al-Qura method: Fajr 05:32, Dhuhr 12:19, Asr 15:23, Maghrib 17:44, Isha 19:14.">
+    <img src="https://raw.githubusercontent.com/nxbeeeel/prayer-times-kit/master/docs/assets/banner-light.webp" width="1280" alt="Prayer Times Kit: prayer times, Qibla and Hijri dates for JavaScript and TypeScript. By deen․in. Makkah, 21 December 2026. Calculated, Umm al-Qura method: Fajr 05:32, Dhuhr 12:19, Asr 15:23, Maghrib 17:44, Isha 19:14.">
   </picture>
 </p>
 
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> &nbsp; <a href="#calculation-methods">Methods</a> &nbsp; <a href="#high-latitudes">High latitudes</a> &nbsp; <a href="#limits">Limits</a>
+  <a href="https://www.npmjs.com/package/prayer-times-kit">npm</a> &nbsp; <a href="#install">Install</a> &nbsp; <a href="#calculation-methods">Methods</a> &nbsp; <a href="#high-latitudes">High latitudes</a> &nbsp; <a href="#limits">Limits</a>
 </p>
 
 > [!IMPORTANT]
