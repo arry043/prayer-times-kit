@@ -1,27 +1,92 @@
-# Prayer Times Kit
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.webp">
+    <img src="docs/assets/banner-light.webp" width="1280" alt="Prayer Times Kit: prayer times, Qibla and Hijri dates for JavaScript and TypeScript. Made for deen.in. Makkah, 21 December 2026. Calculated, Umm al-Qura method: Fajr 05:32, Dhuhr 12:19, Asr 15:23, Maghrib 17:44, Isha 19:14.">
+  </picture>
+</p>
 
-Islamic prayer times for JavaScript and TypeScript, with Qibla direction, Hijri calendar and fasting
-times. No runtime dependencies.
+<p align="center">
+  Islamic prayer times for JavaScript and TypeScript, with Qibla direction, Hijri calendar and fasting
+  times. No runtime dependencies. Made for <a href="https://deenin.app">deen.in</a>.
+</p>
 
+<p align="center">
+  <a href="https://github.com/nxbeeeel/prayer-times-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nxbeeeel/prayer-times-kit/ci.yml?branch=master&label=tests&style=flat-square&labelColor=383733&color=73665B" alt="Test status on master"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-73665B?style=flat-square&labelColor=383733" alt="MIT licence"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/runtime_dependencies-0-73665B?style=flat-square&labelColor=383733" alt="No runtime dependencies"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> &nbsp; <a href="#calculation-methods">Methods</a> &nbsp; <a href="#high-latitudes">High latitudes</a> &nbsp; <a href="#limits">Limits</a>
+</p>
+
+> [!IMPORTANT]
 > **Follow your local mosque first.** These are calculated times. A mosque or national authority
 > may use other angles, minute offsets, rounding or a printed timetable, and its times come before
 > this library's.
+>
+> Read [High latitudes](#high-latitudes) and [Limits](#limits) before using this in an app. Some
+> times are estimates, and the result says which.
 
-**Read [High latitudes](#high-latitudes) and [Limits](#limits) before using this in an app.** Some
-times are estimates, and the result says which.
+```ts
+import { calculatePrayerTimes } from 'prayer-times-kit';
+
+const makkah = { latitude: 21.4225, longitude: 39.8262 };
+const day = calculatePrayerTimes(makkah, new Date(2026, 11, 21), { method: 'UmmAlQura' });
+const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'Asia/Riyadh' });
+
+const five = [day.fajr, day.dhuhr, day.asr, day.maghrib, day.isha];
+console.log(five.map((time) => time && clock.format(time)));
+```
+
+```text
+[ '05:32', '12:19', '15:23', '17:44', '19:14' ]
+```
+
+## What you get back
+
+Each time is a `Date`. `sunrise` and `sunset` are for information; they are not prayers.
+`fajr`, `asr` and `isha` can be `null` when they cannot be worked out. When a
+time is an estimate, `estimated` names it and the rule used.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/day-dark.webp">
+    <img src="docs/assets/day-light.webp" width="1280" alt="One day in London, 21 June 2026, method MuslimWorldLeague: fajr 03:40 (estimate), sunrise 04:43, dhuhr 13:03, asr 17:25, sunset and maghrib 21:22, isha 22:25 (estimate). Fajr and isha use the rule seventh-of-the-night.">
+  </picture>
+</p>
+
+```ts
+const london = { latitude: 51.5074, longitude: -0.1278 };
+
+console.log(calculatePrayerTimes(london, new Date(2026, 5, 21)).estimated);
+// { fajr: 'seventh-of-the-night', isha: 'seventh-of-the-night' }
+```
 
 ## What it does
 
 - Prayer times from 27 method presets, plus `Custom` for your own angles
-- Optional elevation correction for sunrise and sunset
+- Optional [elevation correction](docs/elevation.md) for sunrise and sunset
 - Hijri date (Umm al-Qura through `Intl`, with an arithmetic fallback) and a list of Islamic dates
 - Qibla bearing and distance to the Kaaba
-- Compass helpers: magnetic and true heading, field-strength check, tilt compensation
+- [Compass helpers](docs/compass.md): magnetic and true heading, field-strength check, tilt compensation
 - Makruh, Duha, night portions, fasting times, Friday label, formatting
+
+```ts
+import { toHijri, formatHijriDate, qiblaDirection } from 'prayer-times-kit';
+
+formatHijriDate(toHijri(new Date(2026, 11, 21)));
+// '12 Rajab 1448 AH'
+
+qiblaDirection({ latitude: 40.7128, longitude: -74.006 }).toFixed(1);
+// '58.5': New York, degrees from true north
+```
+
+A phone compass reads magnetic north. [Correct it to true north](docs/compass.md) before drawing a Qibla arrow.
 
 ## Install
 
-The package is **not published on npm yet**. Build it from the source:
+The package is **not published on npm yet**. Build it from the source, with Node 20 or newer:
 
 ```bash
 git clone https://github.com/nxbeeeel/prayer-times-kit.git
@@ -36,31 +101,6 @@ Then, in your project:
 npm install /path/to/prayer-times-kit-1.0.0.tgz
 ```
 
-## Quick start
-
-```ts
-import { calculatePrayerTimes, toHijri, qiblaDirection } from 'prayer-times-kit';
-
-// Only the calendar day of the date counts, not the time of day.
-const today = new Date();
-
-const times = calculatePrayerTimes(
-  { latitude: 21.4225, longitude: 39.8262 },
-  today,
-  { method: 'UmmAlQura' },
-);
-
-console.log(times.fajr);        // Date, or null if it cannot be worked out here
-console.log(times.dhuhr);       // Date
-console.log(times.nextPrayer()); // for example 'asr'
-
-const hijri = toHijri(today);
-console.log(`${hijri.day} ${hijri.monthName} ${hijri.year}`);
-
-const bearing = qiblaDirection({ latitude: 40.7128, longitude: -74.006 });
-console.log(bearing.toFixed(1)); // about 58.5 (New York, from true north)
-```
-
 With CommonJS, use `const { calculatePrayerTimes } = require('prayer-times-kit');`.
 
 ## Calculation methods
@@ -71,6 +111,8 @@ With CommonJS, use `const { calculatePrayerTimes } = require('prayer-times-kit')
 - **AlAdhan list**: Fajr and Isha match [AlAdhan's method list](https://api.aladhan.com/v1/methods), read 26 December 2026. It is a third party, not the authority.
 - **Unverified**: no source found for this preset. Check it with the authority before relying on it.
 
+Ten of the 27 presets are here. The fold-out under the table holds the rest, and some of those are unverified.
+
 | Method | Region | Fajr | Isha | Minute offsets in the code | Source |
 |---|---|---|---|---|---|
 | `MuslimWorldLeague` | Global | 18° | 17° | Dhuhr +1 | adhan-js |
@@ -78,16 +120,22 @@ With CommonJS, use `const { calculatePrayerTimes } = require('prayer-times-kit')
 | `Karachi` | Pakistan, South Asia | 18° | 18° | Dhuhr +1 | adhan-js |
 | `UmmAlQura` | Saudi Arabia | 18.5° | 90 min | none | adhan-js |
 | `UmmAlQuraRamadan` | Saudi Arabia, Ramadan | 18.5° | 120 min | none | adhan-js note to add 30 minutes in Ramadan |
-| `Dubai` | UAE (Dubai) | 18.2° | 18.2° | Sunrise -3, Dhuhr +3, Asr +3, Maghrib +3 | adhan-js |
-| `MoonsightingCommittee` | Global | 18°, seasonal | 18°, seasonal | Dhuhr +5, Maghrib +3 | adhan-js |
 | `NorthAmerica` | North America (ISNA) | 15° | 15° | Dhuhr +1 | adhan-js |
-| `Kuwait` | Kuwait | 18° | 17.5° | none | adhan-js |
-| `Qatar` | Qatar | 18° | 90 min | none | adhan-js |
-| `Singapore` | Singapore | 20° | 18° | Dhuhr +1, rounds up | adhan-js |
-| `Tehran` | Iran | 17.7° | 14° | Maghrib at 4.5° | adhan-js |
 | `Turkey` | Turkey | 18° | 17° | Sunrise -7, Dhuhr +5, Asr +4, Maghrib +7 | adhan-js (it calls this an approximation of Diyanet) |
 | `JAKIM` | Malaysia | 18° | 18° | Dhuhr +1 (unverified) | Fajr: Mufti of Selangor, see the note below. Isha: AlAdhan list |
 | `Kementerian` | Indonesia | 20° | 18° | Dhuhr +1 (unverified) | AlAdhan list |
+| `Singapore` | Singapore | 20° | 18° | Dhuhr +1, rounds up | adhan-js |
+
+<details>
+<summary><b>All other methods (17 presets and Custom)</b></summary>
+
+| Method | Region | Fajr | Isha | Minute offsets in the code | Source |
+|---|---|---|---|---|---|
+| `Dubai` | UAE (Dubai) | 18.2° | 18.2° | Sunrise -3, Dhuhr +3, Asr +3, Maghrib +3 | adhan-js |
+| `MoonsightingCommittee` | Global | 18°, seasonal | 18°, seasonal | Dhuhr +5, Maghrib +3 | adhan-js |
+| `Kuwait` | Kuwait | 18° | 17.5° | none | adhan-js |
+| `Qatar` | Qatar | 18° | 90 min | none | adhan-js |
+| `Tehran` | Iran | 17.7° | 14° | Maghrib at 4.5° | adhan-js |
 | `UOIF` | France | 12° | 12° | none | AlAdhan list |
 | `France15` | France | 15° | 15° | none | Unverified |
 | `France18` | France | 18° | 18° | none | Unverified |
@@ -102,13 +150,15 @@ With CommonJS, use `const { calculatePrayerTimes } = require('prayer-times-kit')
 | `ShiaIthnaAshari` | Shia Ithna-Ashari (Qum) | 16° | 14° | Maghrib at 4° | AlAdhan list |
 | `Custom` | Your own | yours | yours | none | n/a |
 
+</details>
+
 **Malaysia.** `JAKIM` uses Fajr 18°. The
 [Mufti of Selangor](https://www.muftiselangor.gov.my/2025/07/03/15-taudhih-al-falak-fajar-sadiq-dalam-menentukan-permulaan-waktu-solat-subuh/)
 writes that the angle changed from 20° to 18° in 2019. The royal approval the page reports is
 Selangor's. AlAdhan's list still shows 20°. Other states,
 and the official minute adjustments, have not been checked.
 
-## Options
+### Options
 
 `calculatePrayerTimes(coords, date, options?)`
 
@@ -119,6 +169,9 @@ and the official minute adjustments, have not been checked.
 - `adjustments`: minutes per prayer, for example `{ fajr: 2 }`
 - `rounding`: `'nearest'` (default), `'up'` or `'none'`
 - `fajrAngle`, `ishaAngle`, `ishaInterval`: only with `'Custom'`
+
+Only the calendar day of the date counts, not the time of day. `coords` can also take `elevation`, in
+metres **above the surrounding horizon, NOT above sea level**: read [Elevation](docs/elevation.md) first.
 
 ## High latitudes
 
@@ -143,69 +196,50 @@ rise or set. These are calculation conventions, not a ruling. Ask your local mos
   no time is an estimate. Show it to your users.
 
 ```ts
-const tromso = calculatePrayerTimes({ latitude: 69.6492, longitude: 18.9553 }, new Date(2026, 5, 21));
-console.log(tromso.estimated.fajr); // 'latitude-45'
+const tromso = { latitude: 69.6492, longitude: 18.9553 };
+
+console.log(calculatePrayerTimes(tromso, new Date(2026, 5, 21)).estimated.fajr);
+// 'latitude-45'
 ```
 
 ## Limits
 
-- **Time zones.** The library has no time-zone data. It reads the calendar day from the device's own
-  clock and returns instants. For a place far from the device's zone, check that the day is the one you meant.
-- **Night portions** from `calculateSunnahTimes` run from sunset to the next **Fajr**. They are `null`
-  when that Fajr is. adhan-js starts from Maghrib, which is later than sunset for some methods.
-- **`nextPrayer()`** never returns sunrise and skips a `null` time. After the day's last prayer it
-  returns `'none'`: ask for the next day.
-- **`currentPrayer()`** looks at one day only. Between midnight and that day's Fajr it returns
-  `'none'`, although the previous day's Isha or Maghrib may still be running. It can return
-  `'sunrise'`, which is not a prayer, and it passes over a `null` time to the one before it.
-- **`UmmAlQura` does not switch to 120 minutes in Ramadan by itself.** Choose `UmmAlQuraRamadan` for
-  those nights.
-- **Islamic dates begin the evening before.** The night of 27 Ramadan starts at Maghrib on the
-  Gregorian day before the one listed. This holds for Laylat al-Qadr and every other date.
+### Ask your mosque or a scholar
+
+- **Not yet reviewed by a scholar:** the latitude 45 rule, an Isha that would pass the next Fajr, and
+  the margins used for the makruh periods and Duha.
 - **Hijri dates** are calculated (Umm al-Qura). A month that starts by moon sighting can differ by a
   day. There is no built-in adjustment setting.
+- **Islamic dates begin the evening before.** The night of 27 Ramadan starts at Maghrib on the
+  Gregorian day before the one listed. This holds for Laylat al-Qadr and every other date.
+- **Dates in the event list are calendar labels**, not a recommendation. Whether to mark the Mawlid,
+  27 Rajab and mid-Sha'ban is disputed among scholars.
 - **Fasting suggestions** leave out 1 Shawwal and 10 to 13 Dhul Hijjah, going by the Hijri date you
   pass in. If the calculated date is a day off from your local one, so is that. There are no Monday or
   Thursday suggestions. Check the day against your local calendar. The library does not cover the case
   of a pilgrim who has no sacrifice to offer and the days of Tashreeq: ask a scholar.
-- **Dates in the event list are calendar labels**, not a recommendation. Whether to mark the Mawlid,
-  27 Rajab and mid-Sha'ban is disputed among scholars.
-- **Not yet reviewed by a scholar:** the latitude 45 rule, an Isha that would pass the next Fajr, and
-  the margins used for the makruh periods and Duha.
-- **`MoonsightingCommittee`** applies its one-seventh step from 55 degrees north only, as adhan-js
-  does. South of the equator it does not.
 - **Imsak** is an optional caution margin, off unless you pass an offset. The fast is counted from
   Fajr: [eating is allowed until Fajr](https://hadeethenc.com/en/browse/hadith/3015).
 - **Makruh periods** after Fajr and after Asr are counted from the calculated time, not from when
   you pray.
 - **Event list, Makruh and Duha minute margins** are common conventions with no authority cited here.
+
+### Know when you build with it
+
 - No accuracy figure is claimed against official timetables. None has been measured.
-
-## Qibla compass
-
-The Qibla bearing is from **true north**, but a phone's magnetometer reads **magnetic north**. Add the
-local declination (from the World Magnetic Model) before drawing an arrow:
-
-```ts
-const heading = magneticToTrue(tiltCompensatedHeading(accel, mag), declination);
-const turn = angleDelta(heading, qiblaDirection(coords)); // signed, shortest way
-```
-
-Use `classifyFieldMagnitude(magneticFieldMagnitude(mag))` to warn about nearby metal.
-
-## Elevation
-
-`elevation` is your height in metres **above the surrounding horizon, NOT above sea level**. A town on
-a high plateau sees a level horizon: leave it out. A tower or a mountain top that looks down on the
-land around it sees the sun earlier and later:
-
-```ts
-// An observer about 300 m above the plain below
-calculatePrayerTimes({ latitude: 25.2, longitude: 55.27, elevation: 300 }, new Date());
-```
-
-It adds `-2.076 × √(elevation) / 60` degrees to the standard solar altitude. Many official timetables
-do not do this.
+- **Time zones.** The library has no time-zone data. It reads the calendar day from the device's own
+  clock and returns instants. For a place far from the device's zone, check that the day is the one you meant.
+- **`nextPrayer()`** never returns sunrise and skips a `null` time. After the day's last prayer it
+  returns `'none'`: ask for the next day.
+- **`currentPrayer()`** looks at one day only. Between midnight and that day's Fajr it returns
+  `'none'`, although the previous day's Isha or Maghrib may still be running. It can return
+  `'sunrise'`, which is not a prayer, and it passes over a `null` time to the one before it.
+- **Night portions** from `calculateSunnahTimes` run from sunset to the next **Fajr**. They are `null`
+  when that Fajr is. adhan-js starts from Maghrib, which is later than sunset for some methods.
+- **`UmmAlQura` does not switch to 120 minutes in Ramadan by itself.** Choose `UmmAlQuraRamadan` for
+  those nights.
+- **`MoonsightingCommittee`** applies its one-seventh step from 55 degrees north only, as adhan-js
+  does. South of the equator it does not.
 
 ## Contributing and security
 
@@ -214,7 +248,7 @@ Report security problems privately: [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-MIT. Made for [deen.in](https://deenin.app).
+[MIT](LICENSE). Made for [deen.in](https://deenin.app).
 
 The sun calculations are based on [adhan-js](https://github.com/batoulapps/adhan-js) by Batoul Apps
 (MIT). Its notice is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
